@@ -427,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               context,
               MaterialPageRoute(
                 builder: (_) =>
-                    const BottomNavigation(),
+                    const LoginScreen(),
               ),
             );
           }
