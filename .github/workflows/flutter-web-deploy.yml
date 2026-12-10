@@ -1,13 +1,21 @@
-name: SNOB Flutter Web Build
+name: SNOB Flutter Web Build and Deploy
 
 on:
+  push:
+    branches:
+      - main
+
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: snob-web-deployment
+  cancel-in-progress: false
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -37,3 +45,35 @@ jobs:
 
       - name: Build Flutter Web
         run: flutter build web --release --base-href /SNOB_web/ --no-wasm-dry-run
+
+      - name: Checkout deployment branch
+        uses: actions/checkout@v6
+        with:
+          ref: snob-web
+          token: ${{ secrets.DEPLOY_TOKEN }}
+          path: deploy
+
+      - name: Copy build files
+        run: |
+          rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='CNAME' \
+            build/web/ deploy/
+
+          touch deploy/.nojekyll
+
+      - name: Upload to snob-web
+        working-directory: deploy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "No changes to deploy"
+          else
+            git commit -m "Auto deploy SNOB Flutter Web"
+            git push origin HEAD:snob-web
+          fi
