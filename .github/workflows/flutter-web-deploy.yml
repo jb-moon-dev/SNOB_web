@@ -22,8 +22,18 @@ jobs:
       - name: Check Flutter version
         run: flutter --version
 
+      - name: Restore GeoJSON asset
+        run: |
+          FILE="assets/map/sigungu_congestion.geojson"
+
+          if [ ! -s "$FILE" ]; then
+            git fetch --depth=1 origin snob-web
+            mkdir -p assets/map
+            git show FETCH_HEAD:assets/assets/map/sigungu_congestion.geojson > "$FILE"
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build Flutter Web
-        run: flutter build web --release --base-href /SNOB_web/
+        run: flutter build web --release --base-href /SNOB_web/ --no-wasm-dry-run
