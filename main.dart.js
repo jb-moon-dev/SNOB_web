@@ -117347,7 +117347,7 @@ $1(a){var s=null,r=this.a.f===a,q=r?24:7,p=r?B.aD:B.LR
 return A.y0(s,s,B.cI,new A.aC(p,s,s,A.ai(10),s,s,B.w),B.e5,s,7,B.hn,s,q)},
 $S:833}
 A.aLF.prototype={
-$0(){A.a6("Apple \ub85c\uadf8\uc778 \uc900\ube44")
+$0(){A.a6("Guest \ub85c\uadf8\uc778 \uc900\ube44")
 var s=this.a.c
 s.toString
 A.aW1(s,A.h2(new A.aLE(),null,t.z))},
