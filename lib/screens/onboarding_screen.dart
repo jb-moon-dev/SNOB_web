@@ -1775,7 +1775,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 12),
 
                   // ==================================================
-                  // Apple 로그인
+                  // Guest 로그인
                   // 기존 동작 유지
                   // ==================================================
 
@@ -1787,7 +1787,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         OutlinedButton(
                       onPressed: () {
                         print(
-                          "Apple 로그인 준비",
+                          "Guest 로그인 준비",
                         );
 
                         Navigator
