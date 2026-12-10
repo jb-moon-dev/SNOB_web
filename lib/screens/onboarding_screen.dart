@@ -421,17 +421,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildNextButton() {
     return ElevatedButton(
-      onPressed: currentPage == totalPages - 2
-          ? () { 
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const kakaoLogin(),
-              ),
-            );
-          }
-          : nextPage,
+      onPressed: nextPage,
       style: ElevatedButton.styleFrom(
         backgroundColor: snobGreen,
         foregroundColor: Colors.white,
