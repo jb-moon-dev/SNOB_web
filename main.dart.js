@@ -118335,8 +118335,8 @@ if(r<=-10)return"\uc18c\ud3ed \uac10\uc18c"
 if(r<=10)return"\ud3c9\ub144 \uc218\uc900"
 if(r<=40)return"\uc18c\ud3ed \uc99d\uac00"
 return"\ub300\ud3ed \uc99d\uac00"},
-uF(){var s=0,r=A.w(t.H),q,p=this,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4
-var $async$uF=A.x(function(a5,a6){if(a5===1)return A.t(a6,r)
+uF(){var s=0,r=A.w(t.H),q,p=this,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5
+var $async$uF=A.x(function(a6,a7){if(a6===1)return A.t(a7,r)
 for(;;)switch(s){case 0:if(p.c==null){s=1
 break}p.M(new A.aNu(p))
 o=t.z,n=t.fO,m=0
@@ -118349,12 +118349,14 @@ for(l=i.length,g=0;g<i.length;i.length===l||(0,A.H)(i),++g){f=i[g]
 e=f.b
 d=f.a
 c=p.Z8(e,d)
-if(c!=null)b=p.ZA(c)
+b=c!=null
+if(b)a=p.ZA(c)
 else{A.ah().$1("\ud63c\uc7a1\ub3c4 \ub370\uc774\ud130 \uc5c6\uc74c: "+e+" ("+d+")")
-b=B.cg}for(a=f.c,a0=a.length,a1="Polygon \uc0dd\uc131 \uc2dc-\uc791: "+e+" ("+d+")",e=d+"_"+e+"_",a2=0,a3=0;a3<a.length;a.length===a0||(0,A.H)(a),++a3){a4=a[a3]
-if(a4.length<3)continue
-A.ah().$1(a1)
-h.push(new A.lG(e+a2,a4,2,B.rJ,null,null,b,0.1,0));++a2}}if(p.c==null){s=1
+a=B.cg}for(a0=f.c,a1=a0.length,a2="Polygon \uc0dd\uc131 \uc2dc-\uc791: "+e+" ("+d+")",e=d+"_"+e+"_",a3=0,a4=0;a4<a0.length;a0.length===a1||(0,A.H)(a0),++a4){a5=a0[a4]
+if(a5.length<3)continue
+A.ah().$1(a2)
+d=b?0.45:0.12
+h.push(new A.lG(e+a3,a5,2,B.rJ,null,null,a,d,0));++a3}}if(p.c==null){s=1
 break}new A.aNv(p,h).$0()
 p.c.cN()
 s=6
