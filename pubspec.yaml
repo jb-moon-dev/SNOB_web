@@ -54,3 +54,4 @@ flutter:
     - assets/data/snob_substitutability_data.json
     - assets/data/snob_concentration.json
     - assets/data/region_vectors_canonical.json
+    - assets/home_hero.png
