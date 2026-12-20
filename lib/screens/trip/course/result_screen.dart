@@ -2335,7 +2335,7 @@ class _CourseResultScreenState
         BoxConstraints constraints,
       ) {
         final bool isDesktop =
-            constraints.maxWidth >= 900;
+            constraints.maxWidth >= 1100;
 
         return Column(
           children: [
@@ -2511,66 +2511,117 @@ class _CourseResultScreenState
       children: [
         _buildPageTitle(),
 
-        const SizedBox(
-          height: 28,
-        ),
+        const SizedBox(height: 28),
 
-        Container(
-          decoration:
-              BoxDecoration(
-            color:
-                Colors.white,
-            borderRadius:
-                BorderRadius.circular(
-              28,
-            ),
-            border:
-                Border.all(
-              color:
-                  Colors.grey.shade200,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    Colors.black.withValues(
-                  alpha: 0.04,
+        Row(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                      BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.grey.shade200,
+                  ),
                 ),
-                blurRadius:
-                    30,
-                offset:
-                    const Offset(
-                  0,
-                  12,
-                ),
+                child: _buildCourseTimeline(),
               ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 4,
-                child:
-                    _buildCourseSummary(),
-              ),
+            ),
 
-              Container(
-                width:
-                    1,
-                height:
-                    650,
-                color:
-                    Colors.grey.shade200,
-              ),
+            const SizedBox(width: 24),
 
-              Expanded(
-                flex: 6,
-                child:
-                    _buildCourseTimeline(),
+            SizedBox(
+              width: 360,
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius:
+                          BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.grey.shade200,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          '나의 여행 일정',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight:
+                                FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        Text(
+                          '${travelPlan.days.length}일 · '
+                          '${travelPlan.totalSpotCount}곳 추가',
+                          style: TextStyle(
+                            color:
+                                Colors.grey.shade600,
+                          ),
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        for (final day
+                            in travelPlan.days)
+                          _buildDaySection(
+                            day,
+                            (_) {},
+                          ),
+
+                        OutlinedButton.icon(
+                          onPressed:
+                              isSaving ? null : _addDay,
+                          icon: const Icon(Icons.add),
+                          label: const Text('DAY 추가'),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        FilledButton.icon(
+                          onPressed: _showPlan,
+                          icon: const Icon(
+                            Icons.calendar_today_outlined,
+                          ),
+                          label: const Text(
+                            '여행 일정 확인하기',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius:
+                          BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.grey.shade200,
+                      ),
+                    ),
+                    child: _buildCourseSummary(),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
