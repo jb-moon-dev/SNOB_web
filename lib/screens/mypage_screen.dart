@@ -539,9 +539,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                       : null,
                   child: _buildInfoRow(
                     icon: Icons.person_outline,
-                    title: user == null
-                        ? '닉네임 (수정)'
-                        : '닉네임',
+                    title: '닉네임',
                     value: _displayNickname,
                   ),
                 ),
