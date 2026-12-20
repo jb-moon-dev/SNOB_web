@@ -16,6 +16,7 @@ import '../../../region_mapping/snob_spot.dart';
 import '../../../widgets/tourism_image.dart';
 
 import 'snob_final.dart';
+import '../../../widgets/bottom_navigation.dart';
 
 
 // ================================================================
@@ -2073,6 +2074,12 @@ class _CourseResultScreenState
   ) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.of(context).size.height * 0.85,
+      ),
       shape:
           const RoundedRectangleBorder(
         borderRadius:
@@ -2085,7 +2092,7 @@ class _CourseResultScreenState
         BuildContext context,
       ) {
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding:
                 const EdgeInsets.all(20),
             child: Column(
@@ -2380,6 +2387,28 @@ class _CourseResultScreenState
                 ),
 
                 const Spacer(),
+
+                TextButton.icon(
+                  onPressed: isSaving
+                      ? null
+                      : () {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const BottomNavigation(),
+                            ),
+                            (route) => false,
+                          );
+                        },
+                  icon: const Icon(
+                    Icons.home_outlined,
+                    size: 18,
+                  ),
+                  label: const Text('홈으로'),
+                ),
+
+                const SizedBox(width: 8),
 
                 if (isDesktop)
                   Row(
