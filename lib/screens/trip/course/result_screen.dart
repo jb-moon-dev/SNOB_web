@@ -17,6 +17,7 @@ import '../../../widgets/tourism_image.dart';
 
 import 'snob_final.dart';
 import '../../../widgets/bottom_navigation.dart';
+import '../../itinerary_screen.dart';
 
 
 // ================================================================
@@ -1862,13 +1863,47 @@ class _CourseResultScreenState
                                 '여행 일정 추가',
                               ),
                             ),
-                            const SizedBox(
-                              height: 10,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                             const SizedBox(
+                               height: 10,
+                             ),
+                           ],
+                         ),
+                       ),
+
+                       const SizedBox(height: 12),
+
+                       SizedBox(
+                         width: double.infinity,
+                         height: 48,
+                         child: FilledButton.icon(
+                           onPressed:
+                               travelPlan.totalSpotCount == 0
+                                   ? null
+                                   : () async {
+                                       Navigator.pop(context);
+
+                                       await Navigator.push(
+                                         this.context,
+                                         MaterialPageRoute(
+                                           builder: (_) =>
+                                               ItineraryScreen(
+                                             travelPlan: travelPlan,
+                                           ),
+                                         ),
+                                       );
+
+                                       if (!mounted) return;
+                                       setState(() {});
+                                     },
+                           icon: const Icon(
+                             Icons.check_circle_outline,
+                           ),
+                           label: const Text(
+                             '최종 일정 확인하기',
+                           ),
+                         ),
+                       ),
+                     ],
                   ),
                 ),
               ),
