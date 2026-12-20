@@ -257,6 +257,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
 
     showModalBottomSheet(
       context: context,
+      showDragHandle: false,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -390,6 +391,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
 
     showModalBottomSheet(
       context: context,
+      showDragHandle: false,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -434,7 +436,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                 _buildInfoRow(
                   icon: Icons.login_rounded,
                   title: '로그인',
-                  value: '카카오',
+                  value: user != null ? '카카오' : '비로그인',
                 ),
               ],
             ),
@@ -1205,14 +1207,15 @@ class _MyPageScreenState extends State<MyPageScreen> {
             },
           ),
 
-          _buildSettingsDivider(),
+          if (user != null) ...[
+            _buildSettingsDivider(),
 
-          _buildSettingsItem(
-            icon: Icons.logout_rounded,
-            title: '로그아웃',
-            onTap: _showLogoutDialog,
-          ),
-        ],
+            _buildSettingsItem(
+              icon: Icons.logout_rounded,
+              title: '로그아웃',
+              onTap: _showLogoutDialog,
+            ),
+          ],
       ),
     );
   }
@@ -1301,6 +1304,9 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // ============================================================
 
   Widget _buildAccountActions() {
+    if (user == null) {
+      return const SizedBox.shrink();
+    }
     return Center(
       child: TextButton.icon(
         onPressed: _showDeleteAccountDialog,
