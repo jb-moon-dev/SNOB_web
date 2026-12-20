@@ -1291,6 +1291,8 @@ class _ItineraryScreenState
     int index,
   ) {
     final start = spot.startMinute;
+    final isCompact =
+        MediaQuery.of(context).size.width < 600;
 
     final finish = start == null
         ? null
@@ -1382,17 +1384,18 @@ class _ItineraryScreenState
               // 이미지
               // --------------------------------------------------
 
-              ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(16),
-                child: SizedBox(
-                  width: 145,
-                  height: 150,
-                  child: _buildSpotImage(spot),
+              if (!isCompact) ...[
+                ClipRRect(
+                  borderRadius:
+                      BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: 145,
+                    height: 150,
+                    child: _buildSpotImage(spot),
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 18),
+                const SizedBox(width: 18),
+              ],
 
               // --------------------------------------------------
               // 정보
@@ -1408,6 +1411,18 @@ class _ItineraryScreenState
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
+                      if (isCompact) ...[
+                        ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(16),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 150,
+                            child: _buildSpotImage(spot),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       Row(
                         crossAxisAlignment:
                             CrossAxisAlignment.start,
