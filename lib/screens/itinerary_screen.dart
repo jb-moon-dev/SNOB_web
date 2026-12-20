@@ -7,6 +7,9 @@ import '../../services/route_service.dart';
 import 'place_search_sheet.dart';
 import '../../widgets/tourism_image.dart';
 
+import '../widgets/snob_logo.dart';
+import '../widgets/bottom_navigation.dart';
+
 class ItineraryScreen extends StatefulWidget {
   final TravelPlan travelPlan;
 
@@ -2368,44 +2371,64 @@ class _ItineraryScreenState
     return Scaffold(
       backgroundColor:
           const Color(0xFFF6F7F5),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          '${travelPlan.regionName} 여행',
-          style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'route') {
-                _updateTravelTimes();
-              }
+       appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(72),
+        child: SafeArea(
+          bottom: false,
+          child: SnobWebHeader(
+            onHome: () async {
+              await _savePlan();
 
-              if (value == 'reset_time') {
-                _resetTimes();
-              }
+              if (!mounted) return;
+
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const BottomNavigation(),
+                ),
+                (route) => false,
+              );
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'route',
-                child: Text(
-                  '실제 이동시간 다시 계산',
+            actions: [
+              IconButton(
+                tooltip: '이전 화면',
+                onPressed: () {
+                  Navigator.maybePop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back,
                 ),
               ),
-              PopupMenuItem(
-                value: 'reset_time',
-                child: Text(
-                  '일정 시간 다시 계산',
-                ),
+
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'route') {
+                    _updateTravelTimes();
+                  }
+
+                  if (value == 'reset_time') {
+                    _resetTimes();
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'route',
+                    child: Text(
+                      '실제 이동시간 다시 계산',
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'reset_time',
+                    child: Text(
+                      '일정 시간 다시 계산',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
