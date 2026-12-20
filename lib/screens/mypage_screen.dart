@@ -14,6 +14,7 @@ import '../screens/trip/saved_places_screen.dart';
 import '../screens/settings/notification_settings_screen.dart';
 import '../screens/settings/privacy_policy_screen.dart';
 import '../screens/record_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MyPageScreen extends StatefulWidget {
   const MyPageScreen({super.key});
@@ -24,6 +25,17 @@ class MyPageScreen extends StatefulWidget {
 
 class _MyPageScreenState extends State<MyPageScreen> {
   User? user;
+
+  String _guestNickname = '여행자';
+
+  String get _displayNickname {
+    if (user != null) {
+      return user?.kakaoAccount?.profile?.nickname
+          ?? '여행자';
+    }
+
+    return _guestNickname;
+  }
 
   TravelPlan? savedPlan;
 
@@ -60,6 +72,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
       _loadUser(),
       _loadTravelPlan(),
       _loadPersonality(),
+      _loadGuestNickname(),
     ]);
 
     if (!mounted) return;
@@ -67,6 +80,19 @@ class _MyPageScreenState extends State<MyPageScreen> {
     setState(() {
       isLoading = false;
     });
+  }
+
+  Future<void> _loadGuestNickname() async {
+    try {
+      final prefs =
+          await SharedPreferences.getInstance();
+
+      _guestNickname =
+          prefs.getString('snob_guest_nickname')
+              ?? '여행자';
+    } catch (e) {
+      debugPrint('닉네임 불러오기 실패: $e');
+    }
   }
 
   // ============================================================
@@ -384,12 +410,91 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // ============================================================
   // 계정 정보
   // ============================================================
+  Future<void> _editGuestNickname() async {
+    String draft = _guestNickname;
 
-  void _showAccountInfo() {
-    final nickname =
-        user?.kakaoAccount?.profile?.nickname ?? '여행자';
+    final newNickname = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text('닉네임 수정'),
+              content: TextFormField(
+                initialValue: draft,
+                autofocus: true,
+                maxLength: 16,
+                decoration: const InputDecoration(
+                  labelText: '닉네임',
+                  hintText: '새로운 닉네임을 입력하세요',
+                ),
+                onChanged: (value) {
+                  setDialogState(() {
+                    draft = value;
+                  });
+                },
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('취소'),
+                ),
+                TextButton(
+                  onPressed: draft.trim().isEmpty
+                      ? null
+                      : () {
+                          Navigator.pop(
+                            dialogContext,
+                            draft.trim(),
+                          );
+                        },
+                  child: const Text('저장'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
 
-    showModalBottomSheet(
+    if (newNickname == null || !mounted) return;
+
+    try {
+      final prefs =
+          await SharedPreferences.getInstance();
+
+      final saved = await prefs.setString(
+        'snob_guest_nickname',
+        newNickname,
+      );
+
+      if (!saved) {
+        throw StateError('닉네임 저장 실패');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _guestNickname = newNickname;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('닉네임 저장에 실패했습니다.'),
+        ),
+      );
+    }
+  }
+  
+  Future<void> _showAccountInfo() async {
+    final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: false,
       backgroundColor: Colors.white,
@@ -398,7 +503,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
           top: Radius.circular(24),
         ),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -425,18 +530,38 @@ class _MyPageScreenState extends State<MyPageScreen> {
 
                 const SizedBox(height: 24),
 
-                _buildInfoRow(
-                  icon: Icons.person_outline,
-                  title: '닉네임',
-                  value: nickname,
+                InkWell(
+                  onTap: user == null
+                      ? () => Navigator.pop(
+                            sheetContext,
+                            'nickname',
+                          )
+                      : null,
+                  child: _buildInfoRow(
+                    icon: Icons.person_outline,
+                    title: user == null
+                        ? '닉네임 (수정)'
+                        : '닉네임',
+                    value: _displayNickname,
+                  ),
                 ),
 
                 const SizedBox(height: 18),
 
-                _buildInfoRow(
-                  icon: Icons.login_rounded,
-                  title: '로그인',
-                  value: user != null ? '카카오' : '비로그인',
+                InkWell(
+                  onTap: user == null
+                      ? () => Navigator.pop(
+                            sheetContext,
+                            'login',
+                          )
+                      : null,
+                  child: _buildInfoRow(
+                    icon: Icons.login_rounded,
+                    title: '로그인',
+                    value: user != null
+                        ? '카카오'
+                        : '비로그인 · 로그인하기',
+                  ),
                 ),
               ],
             ),
@@ -444,6 +569,29 @@ class _MyPageScreenState extends State<MyPageScreen> {
         );
       },
     );
+
+    if (!mounted) return;
+
+    if (action == 'nickname') {
+      await _editGuestNickname();
+
+      if (mounted) {
+        _showAccountInfo();
+      }
+    } else if (action == 'login') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const OnboardingScreen(
+            startAtLogin: true,
+          ),
+        ),
+      );
+
+      if (!mounted) return;
+
+      await _loadData();
+    }
   }
 
   // ============================================================
@@ -646,8 +794,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // ============================================================
 
   Widget _buildProfileCard() {
-    final nickname =
-        user?.kakaoAccount?.profile?.nickname ?? '여행자';
+    final nickname = _displayNickname;
 
     final profileImage =
         user?.kakaoAccount?.profile?.profileImageUrl;
