@@ -969,8 +969,8 @@ class _MapScreenState
 
               fillOpacity:
                   data != null
-                      ? 0.10
-                      : 0.10,
+                      ? 0.45
+                      : 0.12,
             ),
           );
 
