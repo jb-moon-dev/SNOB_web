@@ -262,11 +262,13 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // 여행 기록
   // ============================================================
 
-  Future<void> _openTravelRecords() async {
+    Future<void> _openTravelRecords() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const RecordScreen(),
+        builder: (_) => const RecordScreen(
+          showBackButton: true,
+        ),
       ),
     );
   }
