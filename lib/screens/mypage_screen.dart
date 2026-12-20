@@ -1207,7 +1207,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
             },
           ),
 
-          if (user != null) ...[
+                    if (user != null) ...[
             _buildSettingsDivider(),
 
             _buildSettingsItem(
@@ -1216,6 +1216,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
               onTap: _showLogoutDialog,
             ),
           ],
+        ],
       ),
     );
   }
