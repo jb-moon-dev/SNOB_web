@@ -386,108 +386,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // 섹션 타이틀
   // ============================================================
 
-  Widget _buildSectionTitle({
-    required String title,
-    required String description,
-    Widget? action,
-  }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final bool isNarrow =
-            constraints.maxWidth < 600;
-
-        if (isNarrow) {
-          return SizedBox(
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    title,
-                    softWrap: true,
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight:
-                          FontWeight.w900,
-                      color: primaryText,
-                      letterSpacing: -0.8,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 7),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    description,
-                    softWrap: true,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: secondaryText,
-                    ),
-                  ),
-                ),
-                if (action != null) ...[
-                  const SizedBox(height: 4),
-                  action,
-                ],
-              ],
-            ),
-          );
-        }
-
-        return SizedBox(
-          width: double.infinity,
-          child: Row(
-            crossAxisAlignment:
-                CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        title,
-                        softWrap: true,
-                        style:
-                            const TextStyle(
-                          fontSize: 25,
-                          fontWeight:
-                              FontWeight.w900,
-                          color: primaryText,
-                          letterSpacing: -0.8,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        description,
-                        softWrap: true,
-                        style:
-                            const TextStyle(
-                          fontSize: 13,
-                          color: secondaryText,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (action != null) action,
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   // ============================================================
   // 진행 중인 여행
   // ============================================================
@@ -495,423 +393,269 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildCurrentTripSection(
     bool isDesktop,
   ) {
-    if (savedPlan == null ||
-        savedPlan!.totalSpotCount <= 0) {
+    final plan = savedPlan;
+
+    if (plan == null ||
+        plan.totalSpotCount <= 0) {
       return const SizedBox.shrink();
     }
 
-    final plan = savedPlan!;
+    final firstDay = plan.days.isNotEmpty
+        ? plan.days.first
+        : null;
 
-    final firstDay =
-        plan.days.isNotEmpty
-            ? plan.days.first
-            : null;
+    final todaySpots = firstDay?.spots ?? [];
 
-    final todaySpots =
-        firstDay?.spots ?? [];
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    );
 
-    return Container(
+    final tripOverview = Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '진행 중인 여행',
+          style: TextStyle(
+            fontSize: 13,
+            color: secondaryText,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        Text(
+          '${plan.regionName} 여행',
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            color: primaryText,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        Text(
+          '${plan.days.length}일 여행 · '
+          '${plan.totalSpotCount}곳의 여행지',
+          style: const TextStyle(
+            fontSize: 15,
+            color: secondaryText,
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            FilledButton(
+              onPressed: _openItinerary,
+              style: FilledButton.styleFrom(
+                backgroundColor: snobGreen,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: buttonShape,
+                padding:
+                    const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 15,
+                ),
+              ),
+              child: const Text(
+                '일정 계속하기 →',
+              ),
+            ),
+
+            OutlinedButton(
+              onPressed: _completeTravel,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: snobGreen,
+                shape: buttonShape,
+                side: const BorderSide(
+                  color: cardBorder,
+                ),
+                padding:
+                    const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 15,
+                ),
+              ),
+              child: const Text('여행 완료'),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final dayPreview = Container(
       width: double.infinity,
-      padding:
-          EdgeInsets.symmetric(
-        horizontal:
-            isDesktop ? 48 : 22,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F6F2),
+        borderRadius:
+            BorderRadius.circular(8),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 1280,
+      child: Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+        children: [
+          Text(
+            'DAY ${firstDay?.day ?? 1} 일정',
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: primaryText,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          if (todaySpots.isEmpty)
+            const Text(
+              '아직 추가된 여행지가 없어요.',
+              style: TextStyle(
+                color: secondaryText,
+              ),
+            ),
+
+          for (int index = 0;
+              index < todaySpots.length &&
+                  index < 4;
+              index++) ...[
+            Row(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: Text(
+                    '${index + 1}',
+                    style: const TextStyle(
+                      color: snobGreen,
+                      fontWeight:
+                          FontWeight.w600,
+                    ),
+                  ),
+                ),
+
+                Expanded(
+                  child: Text(
+                    todaySpots[index].name,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: primaryText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+          ],
+
+          if (todaySpots.length > 4)
+            Text(
+              '외 ${todaySpots.length - 4}곳',
+              style: const TextStyle(
+                fontSize: 13,
+                color: secondaryText,
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: 1320,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 32 : 16,
+            vertical: 24,
           ),
           child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(
-                height: 60,
+              const Divider(
+                color: cardBorder,
               ),
 
-              _buildSectionTitle(
-                title: '나의 여행',
-                description:
-                    '현재 진행 중인 여행을 이어서 관리해보세요.',
-                action: TextButton(
-                  onPressed:
-                      _openItinerary,
-                  child:
-                      const Text(
-                    '전체 일정 보기 →',
-                    style:
-                        TextStyle(
-                      color:
-                          snobGreen,
-                      fontWeight:
-                          FontWeight
-                              .w700,
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      '나의 여행 일정',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight:
+                            FontWeight.w700,
+                        color: primaryText,
+                      ),
                     ),
                   ),
-                ),
-              ),
 
-              const SizedBox(
-                height: 20,
-              ),
-
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.all(
-                  28,
-                ),
-                decoration:
-                    BoxDecoration(
-                  color:
-                      const Color(
-                    0xFFDCE8D8,
-                  ),
-                  borderRadius:
-                      BorderRadius.circular(
-                    28,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child:
-                              Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment
-                                    .start,
-                            children: [
-                              const Text(
-                                '진행 중인 여행',
-                                style:
-                                    TextStyle(
-                                  fontSize:
-                                      13,
-                                  color:
-                                      secondaryText,
-                                ),
-                              ),
-                              const SizedBox(
-                                height:
-                                    7,
-                              ),
-                              Text(
-                                '${plan.regionName} 여행',
-                                overflow:
-                                    TextOverflow
-                                        .ellipsis,
-                                style:
-                                    const TextStyle(
-                                  fontSize:
-                                      28,
-                                  fontWeight:
-                                      FontWeight
-                                          .w900,
-                                  color:
-                                      primaryText,
-                                ),
-                              ),
-                            ],
-                          ),
+                  PopupMenuButton<String>(
+                    tooltip: '여행 일정 관리',
+                    onSelected: (value) {
+                      if (value == 'delete') {
+                        _deleteTravelPlan();
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(
+                          '여행 일정 삭제',
                         ),
-
-                        PopupMenuButton<
-                            String>(
-                          onSelected:
-                              (value) {
-                            if (value ==
-                                'delete') {
-                              _deleteTravelPlan();
-                            }
-                          },
-                          itemBuilder:
-                              (context) =>
-                                  const [
-                            PopupMenuItem(
-                              value:
-                                  'delete',
-                              child:
-                                  Text(
-                                '여행 일정 삭제',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(
-                      height: 24,
-                    ),
-
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 12,
-                      children: [
-                        _TripInfo(
-                          icon: Icons
-                              .calendar_today_outlined,
-                          text:
-                              '${plan.days.length}일 여행',
-                        ),
-                        _TripInfo(
-                          icon: Icons
-                              .place_outlined,
-                          text:
-                              '${plan.totalSpotCount}곳',
-                        ),
-                      ],
-                    ),
-
-                    if (todaySpots
-                        .isNotEmpty) ...[
-                      const SizedBox(
-                        height: 28,
-                      ),
-
-                      const Text(
-                        '오늘의 일정',
-                        style:
-                            TextStyle(
-                          fontSize: 14,
-                          fontWeight:
-                              FontWeight
-                                  .w800,
-                          color:
-                              primaryText,
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 12,
-                      ),
-
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children:
-                            todaySpots
-                                .take(4)
-                                .toList()
-                                .asMap()
-                                .entries
-                                .map(
-                          (entry) {
-                            final index =
-                                entry.key;
-                            final spot =
-                                entry.value;
-
-                            return Container(
-                              constraints:
-                                  const BoxConstraints(
-                                maxWidth:
-                                    300,
-                              ),
-                              padding:
-                                  const EdgeInsets
-                                      .symmetric(
-                                horizontal:
-                                    14,
-                                vertical:
-                                    11,
-                              ),
-                              decoration:
-                                  BoxDecoration(
-                                color:
-                                    Colors.white,
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                  999,
-                                ),
-                              ),
-                              child:
-                                  Row(
-                                mainAxisSize:
-                                    MainAxisSize
-                                        .min,
-                                children: [
-                                  Container(
-                                    width:
-                                        23,
-                                    height:
-                                        23,
-                                    alignment:
-                                        Alignment
-                                            .center,
-                                    decoration:
-                                        const BoxDecoration(
-                                      shape:
-                                          BoxShape
-                                              .circle,
-                                      color:
-                                          snobLightGreen,
-                                    ),
-                                    child:
-                                        Text(
-                                      '${index + 1}',
-                                      style:
-                                          const TextStyle(
-                                        fontSize:
-                                            11,
-                                        fontWeight:
-                                            FontWeight
-                                                .w800,
-                                        color:
-                                            snobGreen,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    width:
-                                        8,
-                                  ),
-                                  Flexible(
-                                    child:
-                                        Text(
-                                      spot.name,
-                                      maxLines:
-                                          1,
-                                      overflow:
-                                          TextOverflow
-                                              .ellipsis,
-                                      style:
-                                          const TextStyle(
-                                        fontSize:
-                                            13,
-                                        fontWeight:
-                                            FontWeight
-                                                .w600,
-                                        color:
-                                            primaryText,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ).toList(),
                       ),
                     ],
+                  ),
+                ],
+              ),
 
-                    const SizedBox(
-                      height: 28,
-                    ),
+              const SizedBox(height: 20),
 
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= 700) {
+                    return Row(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
-                        FilledButton(
-                          onPressed:
-                              _openItinerary,
-                          style:
-                              FilledButton
-                                  .styleFrom(
-                            backgroundColor:
-                                snobGreen,
-                            foregroundColor:
-                                Colors.white,
-                            elevation: 0,
-                            padding:
-                                const EdgeInsets
-                                    .symmetric(
-                              horizontal:
-                                  22,
-                              vertical:
-                                  14,
-                            ),
-                            shape:
-                                RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius
-                                      .circular(
-                                999,
-                              ),
-                            ),
-                          ),
-                          child:
-                              const Row(
-                            mainAxisSize:
-                                MainAxisSize
-                                    .min,
-                            children: [
-                              Text(
-                                '일정 계속하기',
-                                style:
-                                    TextStyle(
-                                  fontWeight:
-                                      FontWeight
-                                          .w700,
-                                ),
-                              ),
-                              SizedBox(
-                                width: 6,
-                              ),
-                              Icon(
-                                Icons
-                                    .arrow_forward,
-                                size: 17,
-                              ),
-                            ],
-                          ),
+                        Expanded(
+                          flex: 5,
+                          child: tripOverview,
                         ),
 
-                        OutlinedButton
-                            .icon(
-                          onPressed:
-                              _completeTravel,
-                          icon:
-                              const Icon(
-                            Icons
-                                .check_circle_outline,
-                            size: 18,
-                          ),
-                          label:
-                              const Text(
-                            '여행 완료',
-                          ),
-                          style:
-                              OutlinedButton
-                                  .styleFrom(
-                            foregroundColor:
-                                primaryText,
-                            side:
-                                const BorderSide(
-                              color:
-                                  Color(
-                                0xFFB9C9BE,
-                              ),
-                            ),
-                            padding:
-                                const EdgeInsets
-                                    .symmetric(
-                              horizontal:
-                                  20,
-                              vertical:
-                                  14,
-                            ),
-                            shape:
-                                RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius
-                                      .circular(
-                                999,
-                              ),
-                            ),
-                          ),
+                        const SizedBox(width: 32),
+
+                        Expanded(
+                          flex: 4,
+                          child: dayPreview,
                         ),
                       ],
-                    ),
-                  ],
-                ),
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      tripOverview,
+
+                      const SizedBox(height: 24),
+
+                      dayPreview,
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -920,234 +664,76 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-	// ============================================================
-	// 여행 기록 영역
-	// ============================================================
-
-	Widget _buildActionSection(
-		bool isDesktop,
-	) {
-		return Container(
-			width: double.infinity,
-			padding: EdgeInsets.fromLTRB(
-				isDesktop ? 48 : 22,
-				60,
-				isDesktop ? 48 : 22,
-				70,
-			),
-			child: Center(
-				child: ConstrainedBox(
-					constraints:
-						const BoxConstraints(
-							maxWidth: 1280,
-						),
-					child: _buildActionCard(
-						icon: Icons.auto_stories_outlined,
-						title: '나의 여행 기록',
-						description:
-							'다녀온 여행을 다시 확인하고\n'
-							'나만의 여행을 쌓아보세요.',
-						buttonText: '여행 기록 보기',
-						onPressed: _openRecordScreen,
-						filled: false,
-					),
-				),
-			),
-		);
-	}
-
   // ============================================================
-  // Action Card
+  // 여행 기록
   // ============================================================
 
-  Widget _buildActionCard({
-    required IconData icon,
-    required String title,
-    required String description,
-    required String buttonText,
-    required VoidCallback onPressed,
-    required bool filled,
-  }) {
-    return Container(
-      padding:
-          const EdgeInsets.all(26),
-      decoration:
-          BoxDecoration(
-        color:
-            filled
-                ? snobGreen
-                : Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          26,
+  Widget _buildActionSection(
+    bool isDesktop,
+  ) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: 1320,
         ),
-        border: filled
-            ? null
-            : Border.all(
-                color:
-                    cardBorder,
-              ),
-      ),
-      child: LayoutBuilder(
-        builder:
-            (
-          context,
-          constraints,
-        ) {
-          final bool stackContent =
-              constraints.maxWidth <
-                  520;
-
-          final textContent =
-              Column(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            isDesktop ? 32 : 16,
+            24,
+            isDesktop ? 32 : 16,
+            48,
+          ),
+          child: Column(
             crossAxisAlignment:
-                CrossAxisAlignment
-                    .start,
+                CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width:
-                    double.infinity,
-                child: Text(
-                  title,
-                  softWrap: true,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: filled
-                        ? Colors.white
-                        : primaryText,
-                  ),
-                ),
+              const Divider(
+                color: cardBorder,
               ),
 
-              const SizedBox(
-                height: 7,
-              ),
+              const SizedBox(height: 20),
 
-              SizedBox(
-                width:
-                    double.infinity,
-                child: Text(
-                  description,
-                  softWrap: true,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.5,
-                    color: filled
-                        ? Colors.white
-                            .withValues(
-                            alpha: 0.78,
-                          )
-                        : secondaryText,
-                  ),
-                ),
-              ),
-
-              const SizedBox(
-                height: 15,
-              ),
-
-              TextButton(
-                onPressed:
-                    onPressed,
-                style:
-                    TextButton.styleFrom(
-                  foregroundColor:
-                      filled
-                          ? Colors.white
-                          : snobGreen,
-                  padding:
-                      const EdgeInsets
-                          .symmetric(
-                    horizontal: 0,
-                    vertical: 4,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize:
-                      MainAxisSize.min,
-                  children: [
-                    Text(
-                      buttonText,
-                      style:
-                          const TextStyle(
-                        fontSize: 13,
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      '나의 여행 기록',
+                      style: TextStyle(
+                        fontSize: 24,
                         fontWeight:
-                            FontWeight
-                                .w800,
+                            FontWeight.w700,
+                        color: primaryText,
                       ),
                     ),
-                    const SizedBox(
-                      width: 5,
+                  ),
+
+                  TextButton(
+                    onPressed:
+                        _openRecordScreen,
+                    style: TextButton.styleFrom(
+                      foregroundColor:
+                          snobGreen,
                     ),
-                    const Icon(
-                      Icons.arrow_forward,
-                      size: 16,
+                    child: const Text(
+                      '여행 기록 보기 →',
                     ),
-                  ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                '다녀온 여행을 다시 확인하고 '
+                '나만의 여행을 쌓아보세요.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: secondaryText,
                 ),
               ),
             ],
-          );
-
-          final iconBox =
-              Container(
-            width: 58,
-            height: 58,
-            decoration:
-                BoxDecoration(
-              color: filled
-                  ? Colors.white
-                      .withValues(
-                      alpha: 0.14,
-                    )
-                  : snobLightGreen,
-              borderRadius:
-                  BorderRadius.circular(
-                18,
-              ),
-            ),
-            child: Icon(
-              icon,
-              color: filled
-                  ? Colors.white
-                  : snobGreen,
-              size: 29,
-            ),
-          );
-
-          if (stackContent) {
-            return Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
-              children: [
-                iconBox,
-                const SizedBox(
-                  height: 16,
-                ),
-                textContent,
-              ],
-            );
-          }
-
-          return Row(
-            crossAxisAlignment:
-                CrossAxisAlignment
-                    .start,
-            children: [
-              iconBox,
-              const SizedBox(
-                width: 18,
-              ),
-              Expanded(
-                child:
-                    textContent,
-              ),
-            ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -1157,48 +743,33 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          pageBackground,
+      backgroundColor: pageBackground,
       body: isLoading
           ? const Center(
-              child:
-                  CircularProgressIndicator(
+              child: CircularProgressIndicator(
                 color: snobGreen,
               ),
             )
           : LayoutBuilder(
-              builder:
-                  (
-                context,
-                constraints,
-              ) {
+              builder: (context, constraints) {
                 final bool isDesktop =
-                    constraints.maxWidth >=
-                        900;
+                    constraints.maxWidth >= 900;
 
                 final bool isTablet =
-                    constraints.maxWidth >=
-                            600 &&
-                        constraints.maxWidth <
-                            900;
+                    constraints.maxWidth >= 600 &&
+                    constraints.maxWidth < 900;
 
                 return RefreshIndicator(
-                  color:
-                      snobGreen,
-                  onRefresh:
-                      _loadTravelPlan,
-                  child:
-                      CustomScrollView(
+                  color: snobGreen,
+                  onRefresh: _loadTravelPlan,
+                  child: CustomScrollView(
                     physics:
                         const AlwaysScrollableScrollPhysics(),
                     slivers: [
                       SliverToBoxAdapter(
-                        child:
-                            _buildHero(
+                        child: _buildHero(
                           isDesktop,
                           isTablet,
                         ),
@@ -1212,8 +783,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
 
                       SliverToBoxAdapter(
-                        child:
-                            _buildActionSection(
+                        child: _buildActionSection(
                           isDesktop,
                         ),
                       ),
@@ -1222,55 +792,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
-    );
-  }
-}
-
-// ============================================================
-// 여행 정보
-// ============================================================
-
-class _TripInfo
-    extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _TripInfo({
-    required this.icon,
-    required this.text,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    return Row(
-      mainAxisSize:
-          MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 17,
-          color:
-              _HomeScreenState
-                  .snobGreen,
-        ),
-        const SizedBox(
-          width: 6,
-        ),
-        Text(
-          text,
-          style:
-              const TextStyle(
-            fontSize: 13,
-            fontWeight:
-                FontWeight.w600,
-            color:
-                _HomeScreenState
-                    .primaryText,
-          ),
-        ),
-      ],
     );
   }
 }
