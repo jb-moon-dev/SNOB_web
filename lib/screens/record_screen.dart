@@ -10,7 +10,12 @@ import '../services/trip_record_storage.dart';
 // ================================================================
 
 class RecordScreen extends StatefulWidget {
-  const RecordScreen({super.key});
+  final bool showBackButton;
+
+  const RecordScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   @override
   State<RecordScreen> createState() => RecordScreenState();
@@ -653,6 +658,23 @@ class RecordScreenState extends State<RecordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F4),
+      appBar: widget.showBackButton
+          ? AppBar(
+              backgroundColor: const Color(0xFFF6F7F4),
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: Colors.black,
+                ),
+                tooltip: '뒤로 가기',
+                onPressed: () {
+                  Navigator.of(context).maybePop();
+                },
+              ),
+            )
+          : null,
       body: SafeArea(
         child: _isLoading
             ? const Center(
