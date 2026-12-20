@@ -4,7 +4,12 @@ import '../services/kakao_auth_service.dart';
 import '../widgets/bottom_navigation.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final bool startAtLogin;
+
+  const OnboardingScreen({
+    super.key,
+    this.startAtLogin = false,
+  });
 
   @override
   State<OnboardingScreen> createState() =>
@@ -14,10 +19,9 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   bool isLoading = false;
 
-  final PageController _pageController =
-      PageController();
+  late final PageController _pageController;
 
-  int currentPage = 0;
+  late int currentPage;
 
   final int totalPages = 5;
 
@@ -43,6 +47,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Color(0xFF8A9691);
 
   @override
+  void initState() {
+    super.initState();
+
+    currentPage =
+        widget.startAtLogin ? totalPages - 1 : 0;
+
+    _pageController = PageController(
+      initialPage: currentPage,
+    );
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
@@ -52,7 +68,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // 카카오 로그인
   // 기존 로그인 로직 그대로 유지
   // ============================================================
+    void _finishLogin() {
+    if (widget.startAtLogin &&
+        Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
 
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const BottomNavigation(),
+      ),
+    );
+  }
+  
   Future<void> kakaoLogin() async {
     if (isLoading) return;
 
@@ -76,13 +106,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         "카카오 로그인 성공 (사용자 ID: ${user.id})",
       );
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              const BottomNavigation(),
-        ),
-      );
+      _finishLogin();
     } else {
       print("카카오 로그인 실패");
 
@@ -1785,20 +1809,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     height: 50,
                     child:
                         OutlinedButton(
-                      onPressed: () {
-                        print(
-                          "Guest 로그인 준비",
-                        );
-
-                        Navigator
-                            .pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const BottomNavigation(),
-                          ),
-                        );
-                      },
+                      onPressed: _finishLogin,
                       style:
                           OutlinedButton
                               .styleFrom(
