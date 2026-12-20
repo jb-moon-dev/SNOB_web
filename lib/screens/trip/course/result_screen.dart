@@ -18,6 +18,7 @@ import '../../../widgets/tourism_image.dart';
 import 'snob_final.dart';
 import '../../../widgets/bottom_navigation.dart';
 import '../../itinerary_screen.dart';
+import '../../../widgets/snob_logo.dart';
 
 
 // ================================================================
@@ -2379,123 +2380,58 @@ class _CourseResultScreenState
   Widget _buildWebHeader(
     bool isDesktop,
   ) {
-    return Container(
-      width: double.infinity,
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.white,
-        border:
-            Border(
-          bottom:
-              BorderSide(
-            color:
-                Colors.grey.shade200,
+    return SnobWebHeader(
+      onHome: () {
+        if (isSaving) return;
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                const BottomNavigation(),
           ),
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 1240,
-          ),
-          child: Padding(
-            padding:
-                EdgeInsets.symmetric(
-              horizontal:
-                  isDesktop ? 20 : 16,
-              vertical: 16,
+          (route) => false,
+        );
+      },
+      actions: [
+        if (isDesktop) ...[
+          TextButton.icon(
+            onPressed: _showPlan,
+            icon: const Icon(
+              Icons.calendar_today_outlined,
+              size: 18,
             ),
-            child: Row(
-              children: [
-                const Text(
-                  'SNOB',
-                  style:
-                      TextStyle(
-                    fontSize: 24,
-                    fontWeight:
-                        FontWeight.w900,
-                    letterSpacing:
-                        -1,
-                  ),
-                ),
+            label: const Text('여행 일정'),
+          ),
 
-                const Spacer(),
+          const SizedBox(width: 12),
 
-                TextButton.icon(
-                  onPressed: isSaving
-                      ? null
-                      : () {
-                          Navigator.pushAndRemoveUntil(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const BottomNavigation(),
-                            ),
-                            (route) => false,
-                          );
-                        },
-                  icon: const Icon(
-                    Icons.home_outlined,
-                    size: 18,
-                  ),
-                  label: const Text('홈으로'),
-                ),
-
-                const SizedBox(width: 8),
-
-                if (isDesktop)
-                  Row(
-                    children: [
-                      TextButton.icon(
-                        onPressed:
-                            _showPlan,
-                        icon:
-                            const Icon(
-                          Icons
-                              .calendar_today_outlined,
-                          size: 18,
-                        ),
-                        label:
-                            const Text(
-                          '여행 일정',
-                        ),
-                      ),
-
-                      const SizedBox(
-                        width: 8,
-                      ),
-
-                      TextButton(
-                        onPressed:
-                            () {
-                          Navigator.pop(
-                            context,
-                          );
-                        },
-                        child:
-                            const Text(
-                          '이전 화면',
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  IconButton(
-                    onPressed:
-                        _showPlan,
-                    icon:
-                        const Icon(
-                      Icons
-                          .calendar_today_outlined,
-                    ),
-                  ),
-              ],
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('이전 화면'),
+          ),
+        ] else ...[
+          IconButton(
+            tooltip: '여행 일정',
+            onPressed: _showPlan,
+            icon: const Icon(
+              Icons.calendar_today_outlined,
             ),
           ),
-        ),
-      ),
+
+          IconButton(
+            tooltip: '이전 화면',
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: const Icon(
+              Icons.arrow_back,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
