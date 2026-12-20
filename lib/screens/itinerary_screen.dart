@@ -1661,6 +1661,8 @@ class _ItineraryScreenState
     return Stack(
       children: [
         ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             0,
             4,
