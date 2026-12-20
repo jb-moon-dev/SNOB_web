@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Color(0xFFE8F2EC);
 
   static const Color pageBackground =
-      Color(0xFFF8F8F4);
+      Color(0xFFFAFAF8);
 
   static const Color primaryText =
       Color(0xFF183A2E);
@@ -272,248 +272,112 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isDesktop,
     bool isTablet,
   ) {
-    final double heroHeight =
-        isDesktop
-            ? 430
-            : isTablet
-                ? 390
-                : 420;
+    final textContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        Text(
+          '나에게 맞는 여행을\n찾아보세요.',
+          style: TextStyle(
+            fontSize: isDesktop ? 44 : 32,
+            fontWeight: FontWeight.w800,
+            color: primaryText,
+            height: 1.25,
+            letterSpacing: -1.5,
+          ),
+        ),
 
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.symmetric(
-        horizontal:
-            isDesktop ? 48 : 16,
-        vertical:
-            isDesktop ? 28 : 16,
-      ),
-      constraints:
-          const BoxConstraints(
-        maxWidth: 1280,
-      ),
-      height: heroHeight,
-      decoration:
-          BoxDecoration(
-        borderRadius:
-            BorderRadius.circular(
-          32,
+        const SizedBox(height: 20),
+
+        const Text(
+          '덜 붐비는 여행지에서\n'
+          '나만의 새로운 여정을 시작하세요.',
+          style: TextStyle(
+            fontSize: 16,
+            color: secondaryText,
+            height: 1.7,
+          ),
         ),
-        gradient:
-            const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF164B39),
-            Color(0xFF2C7056),
-            Color(0xFF7FAF92),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right:
-                isDesktop ? 60 : -70,
-            bottom: -50,
-            child: Icon(
-              Icons
-                  .landscape_outlined,
-              size:
-                  isDesktop
-                      ? 420
-                      : 300,
-              color: Colors.white
-                  .withValues(
-                alpha: 0.10,
-              ),
+
+        const SizedBox(height: 28),
+
+        FilledButton.icon(
+          onPressed: _startPersonalityTest,
+          style: FilledButton.styleFrom(
+            backgroundColor: snobGreen,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 18,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(8),
             ),
           ),
-
-          Positioned(
-            right:
-                isDesktop ? 170 : 20,
-            top: 40,
-            child: Icon(
-              Icons
-                  .wb_sunny_outlined,
-              size: 70,
-              color: Colors.white
-                  .withValues(
-                alpha: 0.25,
-              ),
+          icon: const Icon(
+            Icons.arrow_forward,
+            size: 18,
+          ),
+          label: const Text(
+            '새로운 여행 계획하기',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
+        ),
+      ],
+    );
 
-          Padding(
-            padding:
-                EdgeInsets.symmetric(
-              horizontal:
-                  isDesktop
-                      ? 72
-                      : 28,
-              vertical:
-                  isDesktop
-                      ? 60
-                      : 42,
-            ),
-            child: Align(
-              alignment: isDesktop
-                  ? Alignment.centerLeft
-                  : Alignment.topLeft,
-              child: ConstrainedBox(
-                constraints:
-                    const BoxConstraints(
-                  maxWidth: 600,
-                ),
-                child: Column(
-                  mainAxisSize:
-                      MainAxisSize.min,
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+    final imageContent = ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: double.infinity,
+        height: isDesktop ? 390 : 240,
+        child: Image.asset(
+          'assets/home_hero.png',
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: 1320,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 32 : 16,
+            vertical: isDesktop ? 40 : 24,
+          ),
+          child: isDesktop
+              ? Row(
                   children: [
-                    Container(
-                      padding:
-                          const EdgeInsets
-                              .symmetric(
-                        horizontal: 13,
-                        vertical: 7,
-                      ),
-                      decoration:
-                          BoxDecoration(
-                        color: Colors.white
-                            .withValues(
-                          alpha: 0.15,
-                        ),
-                        borderRadius:
-                            BorderRadius
-                                .circular(
-                          999,
-                        ),
-                      ),
-                      child:
-                          const Text(
-                        'PERSONALIZED TRAVEL',
-                        style:
-                            TextStyle(
-                          color:
-                              Colors.white,
-                          fontSize: 11,
-                          fontWeight:
-                              FontWeight
-                                  .w800,
-                          letterSpacing:
-                              1.1,
-                        ),
-                      ),
+                    Expanded(
+                      flex: 4,
+                      child: textContent,
                     ),
-
-                    const SizedBox(
-                      height: 24,
-                    ),
-
-                    Text(
-                      '나에게 꼭 맞는\n'
-                      '여행지를 찾아보세요.',
-                      style:
-                          TextStyle(
-                        color:
-                            Colors.white,
-                        fontSize:
-                            isDesktop
-                                ? 48
-                                : 36,
-                        fontWeight:
-                            FontWeight
-                                .w900,
-                        height: 1.15,
-                        letterSpacing:
-                            -1.8,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 20,
-                    ),
-
-                    Text(
-                      '나의 여행 성향과 관광지 혼잡도 데이터를 바탕으로\n'
-                      '사람이 몰리는 곳을 넘어, 나에게 맞는 여행을 추천해드려요.',
-                      style:
-                          TextStyle(
-                        color: Colors.white
-                            .withValues(
-                          alpha: 0.86,
-                        ),
-                        fontSize: 15,
-                        height: 1.7,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 30,
-                    ),
-
-                    FilledButton(
-                      onPressed:
-                          _startPersonalityTest,
-                      style:
-                          FilledButton
-                              .styleFrom(
-                        backgroundColor:
-                            Colors.white,
-                        foregroundColor:
-                            snobDarkGreen,
-                        elevation: 0,
-                        padding:
-                            const EdgeInsets
-                                .symmetric(
-                          horizontal: 24,
-                          vertical: 16,
-                        ),
-                        shape:
-                            RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius
-                                  .circular(
-                            999,
-                          ),
-                        ),
-                      ),
-                      child:
-                          const Row(
-                        mainAxisSize:
-                            MainAxisSize
-                                .min,
-                        children: [
-                          Text(
-                            '맞춤 여행지 추천받기',
-                            style:
-                                TextStyle(
-                              fontSize:
-                                  14,
-                              fontWeight:
-                                  FontWeight
-                                      .w800,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 8,
-                          ),
-                          Icon(
-                            Icons
-                                .arrow_forward,
-                            size: 18,
-                          ),
-                        ],
-                      ),
+                    const SizedBox(width: 32),
+                    Expanded(
+                      flex: 6,
+                      child: imageContent,
                     ),
                   ],
+                )
+              : Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    textContent,
+                    const SizedBox(height: 24),
+                    imageContent,
+                  ],
                 ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
