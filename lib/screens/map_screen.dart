@@ -1481,700 +1481,451 @@ class _MapScreenState
   Widget _buildMapControlButton({
     required IconData icon,
     required VoidCallback onTap,
+    required String tooltip,
   }) {
-
-    return Material(
-      color:
-          Colors.white,
-
-      elevation:
-          4,
-
-      shadowColor:
-          Colors.black26,
-
-      borderRadius:
-          BorderRadius.circular(
-        14,
-      ),
-
-      child: InkWell(
-        onTap:
-            onTap,
-
-        borderRadius:
-            BorderRadius.circular(
-          14,
-        ),
-
-        child: SizedBox(
-          width: 46,
-          height: 46,
-
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor:
+                const Color(0xFF1F4A3A),
+            padding: EdgeInsets.zero,
+            side: const BorderSide(
+              color: Color(0xFFDCE3DE),
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(8),
+            ),
+          ),
           child: Icon(
             icon,
-
-            color:
-                Colors.black87,
-
-            size:
-                23,
+            size: 22,
           ),
         ),
       ),
     );
   }
 
-
-  // ==========================================================
-  // 범례
-  // ==========================================================
+  // ============================================================
+  // 혼잡도 범례
+  // ============================================================
 
   Widget _buildLegend() {
+    const colors = [
+      Color(0xFF16A085),
+      Color(0xFF2ECC71),
+      Color(0xFFF1C40F),
+      Color(0xFFE67E22),
+      Color(0xFFE74C3C),
+    ];
 
-    List<Map<String, dynamic>>
-        items;
-
-
-    if (isAbsoluteMode) {
-
-      items = [
-
-        {
-          "color":
-              const Color(
-            0xFF16A085,
-          ),
-
-          "text":
-              "매우 여유",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFF2ECC71,
-          ),
-
-          "text":
-              "여유",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFF1C40F,
-          ),
-
-          "text":
-              "보통",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFE67E22,
-          ),
-
-          "text":
-              "혼잡",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFE74C3C,
-          ),
-
-          "text":
-              "매우 혼잡",
-        },
-      ];
-
-    } else {
-
-      items = [
-
-        {
-          "color":
-              const Color(
-            0xFF16A085,
-          ),
-
-          "text":
-              "대폭 감소",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFF2ECC71,
-          ),
-
-          "text":
-              "소폭 감소",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFF1C40F,
-          ),
-
-          "text":
-              "평년 수준",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFE67E22,
-          ),
-
-          "text":
-              "소폭 증가",
-        },
-
-        {
-          "color":
-              const Color(
-            0xFFE74C3C,
-          ),
-
-          "text":
-              "대폭 증가",
-        },
-      ];
-    }
-
+    final labels = isAbsoluteMode
+        ? [
+            '매우 여유',
+            '여유',
+            '보통',
+            '혼잡',
+            '매우 혼잡',
+          ]
+        : [
+            '대폭 감소',
+            '소폭 감소',
+            '평년 수준',
+            '소폭 증가',
+            '대폭 증가',
+          ];
 
     return Container(
-      padding:
-          const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
-
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.white.withValues(
-          alpha: 0.94,
-        ),
-
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius:
-            BorderRadius.circular(
-          16,
+            BorderRadius.circular(8),
+        border: Border.all(
+          color: const Color(0xFFE3EAE5),
         ),
-
-        boxShadow: const [
-          BoxShadow(
-            color:
-                Colors.black12,
-
-            blurRadius:
-                6,
-
-            offset:
-                Offset(
-              0,
-              3,
-            ),
-          ),
-        ],
       ),
-
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment:
             CrossAxisAlignment.start,
-
         children: [
-
           Text(
             isAbsoluteMode
-                ? "절대 혼잡도"
-                : "평소 대비",
-
-            style:
-                const TextStyle(
-              fontSize: 13,
-              fontWeight:
-                  FontWeight.bold,
+                ? '절대 혼잡도'
+                : '평소 대비',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
             ),
           ),
 
+          const SizedBox(height: 16),
 
-          const SizedBox(
-            height: 8,
-          ),
-
-
-          ...items.map(
-            (item) {
-
-              return Padding(
-                padding:
-                    const EdgeInsets
-                        .symmetric(
-                  vertical: 2,
-                ),
-
-                child: Row(
-                  mainAxisSize:
-                      MainAxisSize.min,
-
-                  children: [
-
-                    Container(
-                      width: 11,
-                      height: 11,
-
-                      decoration:
-                          BoxDecoration(
-                        color:
-                            item["color"],
-
-                        shape:
-                            BoxShape.circle,
-                      ),
-                    ),
-
-
-                    const SizedBox(
-                      width: 7,
-                    ),
-
-
-                    Text(
-                      item["text"],
-
-                      style:
-                          const TextStyle(
-                        fontSize: 11,
-                        color:
-                            Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  // ==========================================================
-  // 모드 선택
-  // ==========================================================
-
-  Widget _buildModeSelector() {
-
-    return Container(
-      height: 45,
-
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.grey[200],
-
-        borderRadius:
-            BorderRadius.circular(
-          25,
-        ),
-
-        boxShadow: const [
-          BoxShadow(
-            color:
-                Colors.black12,
-
-            blurRadius:
-                6,
-
-            offset:
-                Offset(
-              0,
-              3,
-            ),
-          ),
-        ],
-      ),
-
-      child: Row(
-        children: [
-
-          // --------------------------------------------------
-          // 절대 혼잡도
-          // --------------------------------------------------
-
-          Expanded(
-            child:
-                GestureDetector(
-
-              onTap: () {
-
-                if (!isAbsoluteMode) {
-
-                  setState(() {
-                    isAbsoluteMode =
-                        true;
-                  });
-
-                  _renderPolygonsInChunks();
-                }
-              },
-
-              child: Container(
-
-                decoration:
-                    BoxDecoration(
-                  color:
-                      isAbsoluteMode
-                          ? Colors.blueAccent
-                          : Colors.transparent,
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    25,
-                  ),
-                ),
-
-                alignment:
-                    Alignment.center,
-
-                child: Text(
-                  "절대 혼잡도",
-
-                  style:
-                      TextStyle(
-                    color:
-                        isAbsoluteMode
-                            ? Colors.white
-                            : Colors.black87,
-
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
+          for (int i = 0; i < labels.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 5,
               ),
-            ),
-          ),
-
-
-          // --------------------------------------------------
-          // 평소 대비
-          // --------------------------------------------------
-
-          Expanded(
-            child:
-                GestureDetector(
-
-              onTap: () {
-
-                if (isAbsoluteMode) {
-
-                  setState(() {
-                    isAbsoluteMode =
-                        false;
-                  });
-
-                  _renderPolygonsInChunks();
-                }
-              },
-
-              child: Container(
-
-                decoration:
-                    BoxDecoration(
-                  color:
-                      !isAbsoluteMode
-                          ? Colors.blueAccent
-                          : Colors.transparent,
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    25,
-                  ),
-                ),
-
-                alignment:
-                    Alignment.center,
-
-                child: Text(
-                  "평소 대비",
-
-                  style:
-                      TextStyle(
-                    color:
-                        !isAbsoluteMode
-                            ? Colors.white
-                            : Colors.black87,
-
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  // ==========================================================
-  // BUILD
-  // ==========================================================
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-
-    return Scaffold(
-
-      appBar: AppBar(
-
-        title: const Text(
-          "전국 혼잡도 지도",
-
-          style:
-              TextStyle(
-            fontWeight:
-                FontWeight.bold,
-          ),
-        ),
-
-        centerTitle:
-            true,
-      ),
-
-
-      body: Stack(
-
-        children: [
-
-          // ====================================================
-          // 지도
-          // ====================================================
-
-          if (isDataLoaded)
-
-            KakaoMap(
-
-              // ------------------------------------------------
-              // 지도 생성
-              // ------------------------------------------------
-
-              onMapCreated:
-                  (controller) async {
-
-                mapController =
-                    controller;
-
-
-                mapController!
-                    .setZoomable(
-                  true,
-                );
-
-
-                await Future.delayed(
-                  const Duration(
-                    milliseconds: 500,
-                  ),
-                );
-
-
-                if (mounted) {
-
-                  setState(() {
-                    isMapReady =
-                        true;
-                  });
-
-
-                  _renderPolygonsInChunks();
-                }
-              },
-
-
-              // ------------------------------------------------
-              // 지도 클릭
-              // ------------------------------------------------
-
-              onMapTap:
-                  (latLng) {
-
-                _handleMapTap(
-                  latLng,
-                );
-              },
-
-
-              // ------------------------------------------------
-              // 기본 위치
-              // ------------------------------------------------
-
-              center:
-                  LatLng(
-                36.3,
-                127.8,
-              ),
-
-
-              // ------------------------------------------------
-              // 기본 확대
-              // ------------------------------------------------
-
-              currentLevel:
-                  currentMapLevel,
-
-
-              // ------------------------------------------------
-              // Polygon
-              // ------------------------------------------------
-
-              polygons:
-                  isMapReady
-                      ? List.from(
-                          renderedPolygons,
-                        )
-                      : [],
-            )
-
-
-          // ====================================================
-          // 로딩
-          // ====================================================
-
-          else
-
-            const Center(
-
-              child: Column(
-
-                mainAxisAlignment:
-                    MainAxisAlignment.center,
-
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-
-                  CircularProgressIndicator(),
-
-                  SizedBox(
-                    height: 16,
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: colors[i],
+                      borderRadius:
+                          BorderRadius.circular(3),
+                    ),
                   ),
+
+                  const SizedBox(width: 10),
 
                   Text(
-                    "데이터를 불러오는 중입니다...",
-                  ),
-                ],
-              ),
-            ),
-
-
-          // ====================================================
-          // 상단 모드 선택
-          // ====================================================
-
-          if (
-            isDataLoaded &&
-            isMapReady
-          )
-
-            Positioned(
-              top: 16,
-              left: 20,
-              right: 20,
-
-              child:
-                  _buildModeSelector(),
-            ),
-
-
-          // ====================================================
-          // 범례
-          // ====================================================
-
-          if (
-            isDataLoaded &&
-            isMapReady
-          )
-
-            Positioned(
-              left: 16,
-              bottom: 100,
-
-              child:
-                  _buildLegend(),
-            ),
-
-
-          // ====================================================
-          // 지도 컨트롤
-          // ====================================================
-
-          if (
-            isDataLoaded &&
-            isMapReady
-          )
-
-            Positioned(
-              right: 16,
-              bottom: 100,
-
-              child: Column(
-
-                children: [
-
-                  // 확대
-
-                  _buildMapControlButton(
-                    icon:
-                        Icons.add,
-
-                    onTap:
-                        _zoomIn,
-                  ),
-
-
-                  const SizedBox(
-                    height: 8,
-                  ),
-
-
-                  // 축소
-
-                  _buildMapControlButton(
-                    icon:
-                        Icons.remove,
-
-                    onTap:
-                        _zoomOut,
-                  ),
-
-
-                  const SizedBox(
-                    height: 8,
-                  ),
-
-
-                  // 전국 보기
-
-                  _buildMapControlButton(
-                    icon:
-                        Icons.public,
-
-                    onTap:
-                        _resetMap,
+                    labels[i],
+                    style: const TextStyle(
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // 혼잡도 모드 선택
+  // ============================================================
+
+  Widget _buildModeSelector() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildModeButton(
+            '절대 혼잡도',
+            true,
+          ),
+        ),
+
+        const SizedBox(width: 8),
+
+        Expanded(
+          child: _buildModeButton(
+            '평소 대비',
+            false,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModeButton(
+    String label,
+    bool absolute,
+  ) {
+    final selected =
+        isAbsoluteMode == absolute;
+
+    return SizedBox(
+      height: 44,
+      child: OutlinedButton(
+        onPressed: () {
+          if (selected) return;
+
+          setState(() {
+            isAbsoluteMode = absolute;
+          });
+
+          _renderPolygonsInChunks();
+        },
+        style: OutlinedButton.styleFrom(
+          backgroundColor: selected
+              ? const Color(0xFF1F4A3A)
+              : Colors.white,
+          foregroundColor: selected
+              ? Colors.white
+              : const Color(0xFF1F4A3A),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 8,
+          ),
+          side: const BorderSide(
+            color: Color(0xFFDCE3DE),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.circular(8),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // 지도 조작 버튼
+  // ============================================================
+
+  Widget _buildMapControls(
+    bool isDesktop,
+  ) {
+    return Wrap(
+      direction: isDesktop
+          ? Axis.horizontal
+          : Axis.vertical,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _buildMapControlButton(
+          icon: Icons.add,
+          onTap: _zoomIn,
+          tooltip: '확대',
+        ),
+
+        _buildMapControlButton(
+          icon: Icons.remove,
+          onTap: _zoomOut,
+          tooltip: '축소',
+        ),
+
+        _buildMapControlButton(
+          icon: Icons.public,
+          onTap: _resetMap,
+          tooltip: '전국 보기',
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // 지도 영역
+  // 기존 지도 기능 유지
+  // ============================================================
+
+  Widget _buildMapCanvas(
+    bool isDesktop,
+  ) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (isDataLoaded)
+          KakaoMap(
+            onMapCreated: (controller) async {
+              mapController = controller;
+
+              mapController!.setZoomable(true);
+
+              await Future.delayed(
+                const Duration(
+                  milliseconds: 500,
+                ),
+              );
+
+              if (mounted) {
+                setState(() {
+                  isMapReady = true;
+                });
+
+                _renderPolygonsInChunks();
+              }
+            },
+
+            onMapTap: (latLng) {
+              _handleMapTap(latLng);
+            },
+
+            center: LatLng(
+              36.3,
+              127.8,
+            ),
+
+            currentLevel: currentMapLevel,
+
+            polygons: isMapReady
+                ? List.from(renderedPolygons)
+                : [],
+          )
+        else
+          const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+
+                SizedBox(height: 16),
+
+                Text(
+                  '데이터를 불러오는 중입니다...',
+                ),
+              ],
+            ),
+          ),
+
+        if (!isDesktop &&
+            isDataLoaded &&
+            isMapReady) ...[
+          Positioned(
+            left: 12,
+            bottom: 16,
+            child: _buildLegend(),
+          ),
+
+          Positioned(
+            right: 12,
+            bottom: 16,
+            child: _buildMapControls(false),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ============================================================
+  // PC 지도 설정 패널
+  // ============================================================
+
+  Widget _buildMapSidebar() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            '혼잡도 유형',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          if (isDataLoaded && isMapReady) ...[
+            _buildModeSelector(),
+
+            const SizedBox(height: 24),
+
+            _buildLegend(),
+
+            const SizedBox(height: 24),
+
+            _buildMapControls(true),
+
+            const SizedBox(height: 24),
+
+            const Text(
+              '지도에서 지역을 선택하면 '
+              '상세 혼잡도 정보를 확인할 수 있어요.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.6,
+                color: Color(0xFF69736C),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // 전체 지도 화면
+  // ============================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor:
+          const Color(0xFFFAFAF8),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isDesktop =
+              constraints.maxWidth >= 900;
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              isDesktop ? 32 : 16,
+              24,
+              isDesktop ? 32 : 16,
+              20,
+            ),
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '전국 혼잡도 지도',
+                  style: TextStyle(
+                    fontSize:
+                        isDesktop ? 32 : 24,
+                    fontWeight: FontWeight.w800,
+                    color:
+                        const Color(0xFF111612),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                const Text(
+                  '지역별 관광 혼잡도를 확인해 보세요.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF69736C),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                if (!isDesktop &&
+                    isDataLoaded &&
+                    isMapReady) ...[
+                  _buildModeSelector(),
+
+                  const SizedBox(height: 16),
+                ],
+
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      if (isDesktop) ...[
+                        SizedBox(
+                          width: 250,
+                          child: _buildMapSidebar(),
+                        ),
+
+                        const SizedBox(width: 24),
+                      ],
+
+                      Expanded(
+                        child: ClipRect(
+                          child: _buildMapCanvas(
+                            isDesktop,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
