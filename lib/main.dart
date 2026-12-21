@@ -92,7 +92,7 @@ class SNOBApp extends StatelessWidget {
         // 전체 배경
         // ======================================================
 
-        scaffoldBackgroundColor: const Color(0xFFF3F5F1),
+        scaffoldBackgroundColor: const Color(0xFFFAFAF8),
 
         // ======================================================
         // 전체 아이콘
@@ -297,7 +297,7 @@ class SNOBApp extends StatelessWidget {
             ),
 
             minimumSize: WidgetStateProperty.all(
-              const Size(double.infinity, 52),
+              const Size(0, 48),
             ),
 
             padding: WidgetStateProperty.all(
@@ -375,7 +375,7 @@ class SNOBApp extends StatelessWidget {
             ),
 
             minimumSize: WidgetStateProperty.all(
-              const Size(double.infinity, 52),
+              const Size(0, 48),
             ),
 
             padding: WidgetStateProperty.all(
@@ -440,7 +440,7 @@ class SNOBApp extends StatelessWidget {
             elevation: WidgetStateProperty.all(0),
 
             minimumSize: WidgetStateProperty.all(
-              const Size(double.infinity, 52),
+              const Size(0, 48),
             ),
 
             padding: WidgetStateProperty.all(
@@ -469,7 +469,7 @@ class SNOBApp extends StatelessWidget {
 
             shape: WidgetStateProperty.all(
               RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
 
@@ -533,7 +533,7 @@ class SNOBApp extends StatelessWidget {
         cardTheme: CardThemeData(
           color: Colors.white,
 
-          elevation: 1,
+          elevation: 01,
 
           margin: EdgeInsets.zero,
 
@@ -542,7 +542,7 @@ class SNOBApp extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
 
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(10),
             side: const BorderSide(
               color: Color(0xFFDCE3DE),
               width: 1,
@@ -636,7 +636,7 @@ class SNOBApp extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
 
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(12),
             side: const BorderSide(
               color: Color(0xFFDDE4DE),
               width: 1,
@@ -876,7 +876,7 @@ class SNOBApp extends StatelessWidget {
           elevation: 2,
 
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(8),
           ),
 
           insetPadding: const EdgeInsets.symmetric(
