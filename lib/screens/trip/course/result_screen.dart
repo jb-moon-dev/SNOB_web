@@ -2108,85 +2108,93 @@ class _CourseResultScreenState
   void _showDaySelector(
     CourseResultData result,
   ) {
-    showModalBottomSheet(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      constraints: BoxConstraints(
-        maxHeight:
-            MediaQuery.of(context).size.height * 0.85,
-      ),
-      shape:
-          const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(
-          top:
-              Radius.circular(24),
-        ),
-      ),
-      builder: (
-        BuildContext context,
-      ) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize:
-                  MainAxisSize.min,
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '어느 날에 추가할까요?',
-                  style:
-                      TextStyle(
-                    fontSize: 20,
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(
-                  height: 8,
-                ),
-                Text(
-                  _getSpotName(
-                    result.spot,
-                  ),
-                  style:
-                      const TextStyle(
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                ...travelPlan.days.map(
-                  (
-                    TravelDay day,
-                  ) {
-                    return ListTile(
-                      leading:
-                          CircleAvatar(
-                        child:
-                            Text(
-                          '${day.day}',
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          insetPadding:
+              const EdgeInsets.all(20),
+          shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.circular(12),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 460,
+              maxHeight:
+                  MediaQuery.of(dialogContext)
+                          .size
+                          .height *
+                      0.8,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '여행 일정에 추가',
+                          style: TextStyle(
+                            fontSize: 23,
+                            fontWeight:
+                                FontWeight.w700,
+                          ),
                         ),
                       ),
-                      title:
-                          Text(
-                        'Day ${day.day}',
+
+                      IconButton(
+                        tooltip: '닫기',
+                        onPressed: () {
+                          if (isSaving) return;
+
+                          Navigator.pop(
+                            dialogContext,
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.close,
+                        ),
                       ),
-                      subtitle:
-                          Text(
-                        '${day.spots.length}곳',
-                      ),
-                      trailing:
-                          const Icon(
-                        Icons.chevron_right,
-                      ),
-                      onTap:
-                          isSaving
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    _getSpotName(result.spot),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: Color(0xFF69736C),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  const Divider(),
+
+                  const SizedBox(height: 12),
+
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount:
+                          travelPlan.days.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: 10),
+                      itemBuilder:
+                          (context, index) {
+                        final day =
+                            travelPlan.days[index];
+
+                        return OutlinedButton(
+                          onPressed: isSaving
                               ? null
                               : () {
                                   _addToPlan(
@@ -2194,56 +2202,94 @@ class _CourseResultScreenState
                                     day.day,
                                   );
                                 },
-                    );
-                  },
-                ),
-                const SizedBox(
-                  height: 8,
-                ),
-                OutlinedButton.icon(
-                  onPressed:
-                      isSaving
-                          ? null
-                          : () async {
-                              Navigator.pop(
-                                context,
-                              );
+                          style:
+                              OutlinedButton.styleFrom(
+                            padding:
+                                const EdgeInsets.all(16),
+                            side: const BorderSide(
+                              color:
+                                  Color(0xFFDCE3DE),
+                            ),
+                            shape:
+                                RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'DAY ${day.day}',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight:
+                                            FontWeight.w700,
+                                      ),
+                                    ),
 
-                              await _addDay();
+                                    const SizedBox(height: 5),
 
-                              if (!mounted) {
-                                return;
-                              }
+                                    Text(
+                                      '${day.spots.length}곳의 여행지',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color:
+                                            Color(0xFF69736C),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
 
-                              _showDaySelector(
-                                result,
-                              );
-                            },
-                  icon:
-                      const Icon(
-                    Icons.add,
-                  ),
-                  label:
-                      const Text(
-                    '새로운 Day 추가',
-                  ),
-                  style:
-                      OutlinedButton.styleFrom(
-                    minimumSize:
-                        const Size(
-                      double.infinity,
-                      48,
+                              const Icon(
+                                Icons.chevron_right,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ),
-              ],
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        if (isSaving) return;
+
+                        Navigator.pop(
+                          dialogContext,
+                        );
+
+                        await _addDay();
+
+                        if (!mounted) return;
+
+                        _showDaySelector(result);
+                      },
+                      icon: const Icon(
+                        Icons.add,
+                      ),
+                      label: const Text(
+                        '새로운 DAY 추가',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
     );
   }
-
 
   // ============================================================
   // 대표 관광지
