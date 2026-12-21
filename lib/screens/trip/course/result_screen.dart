@@ -2268,7 +2268,7 @@ class _CourseResultScreenState
   ) {
     return Scaffold(
       backgroundColor:
-          const Color(0xFFF7F8F5),
+          const Color(0xFFFAFAF8),
       body:
           _buildBody(),
     );
@@ -2529,12 +2529,29 @@ class _CourseResultScreenState
                         const SizedBox(height: 12),
 
                         FilledButton.icon(
-                          onPressed: _showPlan,
+                          onPressed:
+                              isSaving ||
+                              travelPlan.totalSpotCount == 0
+                                  ? null
+                                  : () async {
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ItineraryScreen(
+                                            travelPlan: travelPlan,
+                                          ),
+                                        ),
+                                      );
+
+                                      if (!mounted) return;
+                                      setState(() {});
+                                    },
                           icon: const Icon(
-                            Icons.calendar_today_outlined,
+                            Icons.check_circle_outline,
                           ),
                           label: const Text(
-                            '여행 일정 확인하기',
+                            '최종 일정 확인하기',
                           ),
                         ),
                       ],
@@ -3106,305 +3123,165 @@ class _CourseResultScreenState
         _getAddress(spot);
 
     final String? contentId =
-        spot['contentId']
-            ?.toString();
+        spot['contentId']?.toString();
 
     final bool hasImage =
         contentId != null &&
-            contentId.trim().isNotEmpty &&
-            contentId != 'null';
+        contentId.trim().isNotEmpty &&
+        contentId != 'null';
 
     final bool isAdded =
-        _isAdded(
-      spotName,
-    );
+        _isAdded(spotName);
 
-    return Column(
-      children: [
-        Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide =
+            constraints.maxWidth >= 480;
+
+        final double imageWidth =
+            isWide ? 150 : double.infinity;
+
+        final double imageHeight =
+            isWide ? 140 : 190;
+
+        final Widget image = ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            width: imageWidth,
+            height: imageHeight,
+            child: hasImage
+                ? TourismImage(
+                    contentId: contentId,
+                    width: imageWidth,
+                    height: imageHeight,
+                    fit: BoxFit.cover,
+                  )
+                : _buildNoImageBox(
+                    height: imageHeight,
+                    width: imageWidth,
+                  ),
+          ),
+        );
+
+        final Widget info = Column(
           crossAxisAlignment:
               CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width:
-                  34,
-              child:
-                  Column(
-                children: [
-                  Container(
-                    width:
-                        34,
-                    height:
-                        34,
-                    alignment:
-                        Alignment.center,
-                    decoration:
-                        const BoxDecoration(
-                      color:
-                          Colors.black,
-                      shape:
-                          BoxShape.circle,
-                    ),
-                    child:
-                        Text(
-                      '${index + 1}',
-                      style:
-                          const TextStyle(
-                        color:
-                            Colors.white,
-                        fontSize:
-                            12,
-                        fontWeight:
-                            FontWeight.w800,
-                      ),
-                    ),
-                  ),
-
-                  if (!isLast)
-                    Container(
-                      width:
-                          1,
-                      height:
-                          130,
-                      margin:
-                          const EdgeInsets
-                              .symmetric(
-                        vertical:
-                            8,
-                      ),
-                      color:
-                          Colors.grey.shade300,
-                    ),
-                ],
+            Text(
+              '${index + 1}. $spotName',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
               ),
             ),
 
-            const SizedBox(
-              width:
-                  14,
-            ),
-
-            Expanded(
-              child:
-                  GestureDetector(
-                onTap:
-                    isSaving
-                        ? null
-                        : () {
-                            _showDaySelector(
-                              result,
-                            );
-                          },
-                child:
-                    Container(
-                margin:
-                    const EdgeInsets.only(
-                  bottom:
-                      16,
-                ),
-                decoration:
-                    BoxDecoration(
-                  color:
-                      Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(
-                    18,
-                  ),
-                  border:
-                      Border.all(
-                    color:
-                        Colors.grey.shade200,
-                  ),
-                ),
-                child:
-                    Padding(
-                  padding:
-                      const EdgeInsets.all(
-                    12,
-                  ),
-                  child:
-                      Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(
-                              12,
-                            ),
-                            child:
-                                SizedBox(
-                              width:
-                                  130,
-                              height:
-                                  110,
-                              child:
-                                  hasImage
-                                      ? TourismImage(
-                                          contentId:
-                                              contentId,
-                                          width:
-                                              130,
-                                          height:
-                                              110,
-                                          fit:
-                                              BoxFit.cover,
-                                        )
-                                      : _buildNoImageBox(
-                                          height:
-                                              110,
-                                          width:
-                                              130,
-                                        ),
-                            ),
-                          ),
-
-                          const SizedBox(
-                            width:
-                                14,
-                          ),
-
-                          Expanded(
-                            child:
-                                Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  spotName,
-                                  maxLines:
-                                      2,
-                                  overflow:
-                                      TextOverflow.ellipsis,
-                                  style:
-                                      const TextStyle(
-                                    fontSize:
-                                        17,
-                                    fontWeight:
-                                        FontWeight.w800,
-                                    height:
-                                        1.2,
-                                  ),
-                                ),
-
-                                if (category
-                                    .isNotEmpty) ...[
-                                  const SizedBox(
-                                    height:
-                                        7,
-                                  ),
-                                  Text(
-                                    category,
-                                    style:
-                                        TextStyle(
-                                      fontSize:
-                                          12,
-                                      color:
-                                          Colors.grey.shade600,
-                                    ),
-                                  ),
-                                ],
-
-                                if (address
-                                    .isNotEmpty) ...[
-                                  const SizedBox(
-                                    height:
-                                        5,
-                                  ),
-                                  Text(
-                                    address,
-                                    maxLines:
-                                        2,
-                                    overflow:
-                                        TextOverflow.ellipsis,
-                                    style:
-                                        TextStyle(
-                                      fontSize:
-                                          11,
-                                      color:
-                                          Colors.grey.shade500,
-                                      height:
-                                          1.3,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(
-                        height:
-                            12,
-                      ),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child:
-                                _buildCourseScore(
-                              result,
-                            ),
-                          ),
-
-                          if (isAdded) ...[
-                            const SizedBox(
-                              width:
-                                  10,
-                            ),
-                            Container(
-                              padding:
-                                  const EdgeInsets.symmetric(
-                                horizontal:
-                                    10,
-                                vertical:
-                                    8,
-                              ),
-                              decoration:
-                                  BoxDecoration(
-                                color:
-                                    const Color(
-                                  0xFFEFF7EF,
-                                ),
-                                borderRadius:
-                                    BorderRadius.circular(
-                                  10,
-                                ),
-                              ),
-                              child:
-                                  const Text(
-                                '일정에 추가됨',
-                                style:
-                                    TextStyle(
-                                  fontSize:
-                                      11,
-                                  fontWeight:
-                                      FontWeight.w700,
-                                  color:
-                                      Colors.green,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
+            if (category.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                category,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF69736C),
                 ),
               ),
+            ],
+
+            if (address.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                address,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF69736C),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 14),
+
+            _buildCourseScore(result),
+
+            const SizedBox(height: 14),
+
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment:
+                  WrapCrossAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: isSaving
+                      ? null
+                      : () {
+                          _showDaySelector(result);
+                        },
+                  icon: const Icon(
+                    Icons.add,
+                    size: 18,
+                  ),
+                  label: Text(
+                    isAdded
+                        ? '다른 DAY에 추가'
+                        : '일정에 추가',
+                  ),
+                ),
+
+                if (isAdded)
+                  const Text(
+                    '일정에 추가됨',
+                    style: TextStyle(
+                      color: Color(0xFF1F4A3A),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
             ),
-          ),
           ],
-        ),
-      ],
+        );
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            vertical: 20,
+          ),
+          decoration: BoxDecoration(
+            border: isLast
+                ? null
+                : const Border(
+                    bottom: BorderSide(
+                      color: Color(0xFFE3EAE5),
+                    ),
+                  ),
+          ),
+          child: isWide
+              ? Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    image,
+
+                    const SizedBox(width: 20),
+
+                    Expanded(child: info),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
+                  children: [
+                    image,
+
+                    const SizedBox(height: 16),
+
+                    info,
+                  ],
+                ),
+        );
+      },
     );
   }
-
 
   // ============================================================
   // 코스 점수
@@ -3413,91 +3290,29 @@ class _CourseResultScreenState
   Widget _buildCourseScore(
     CourseResultData result,
   ) {
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(
-        horizontal:
-            12,
-        vertical:
-            9,
-      ),
-      decoration:
-          BoxDecoration(
-        color:
-            const Color(
-          0xFFF6F7F4,
+    return Wrap(
+      spacing: 18,
+      runSpacing: 8,
+      children: [
+        Text(
+          'SNOB ${result.snobScore.toStringAsFixed(1)}',
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F4A3A),
+          ),
         ),
-        borderRadius:
-            BorderRadius.circular(
-          12,
+
+        Text(
+          '집중률 ${result.averageConcentration.toStringAsFixed(1)}',
+          style: const TextStyle(
+            fontSize: 13,
+            color: Color(0xFF69736C),
+          ),
         ),
-      ),
-      child:
-          Row(
-        children: [
-          const Icon(
-            Icons
-                .travel_explore,
-            size:
-                18,
-          ),
-
-          const SizedBox(
-            width:
-                8,
-          ),
-
-          Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              Text(
-                'SNOB',
-                style:
-                    TextStyle(
-                  fontSize:
-                      9,
-                  color:
-                      Colors.grey.shade600,
-                  fontWeight:
-                      FontWeight.w600,
-                ),
-              ),
-
-              Text(
-                result.snobScore
-                    .toStringAsFixed(
-                  1,
-                ),
-                style:
-                    const TextStyle(
-                  fontSize:
-                      17,
-                  fontWeight:
-                      FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-
-          const Spacer(),
-
-          Text(
-            '집중률 '
-            '${result.averageConcentration.toStringAsFixed(1)}',
-            style:
-                TextStyle(
-              fontSize:
-                  10,
-              color:
-                  Colors.grey.shade600,
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
-
 
   // ============================================================
   // 이미지 없음
