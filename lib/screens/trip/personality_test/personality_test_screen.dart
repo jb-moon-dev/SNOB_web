@@ -16,6 +16,9 @@ import 'package:snob/snob/user_vector.dart';
 import 'package:snob/snob/recommendation_engine.dart';
 import 'package:snob/snob/region_vector.dart';
 
+import '../../../widgets/snob_logo.dart';
+import '../../../widgets/bottom_navigation.dart';
+
 // 현재 여행 성향 저장
 import '../../../services/personality_storage.dart';
 
@@ -46,13 +49,13 @@ class _PersonalityTestScreenState
   // ============================================================
 
   static const Color snobGreen =
-      Color(0xFF5B8C68);
+      Color(0xFF1F4A3A);
 
   static const Color backgroundColor =
-      Color(0xFFF6F7F3);
+      Color(0xFFFAFAF8);
 
   static const Color textColor =
-      Color(0xFF1F2A24);
+      Color(0xFF111612);
 
   @override
   void initState() {
@@ -278,106 +281,48 @@ class _PersonalityTestScreenState
   // ============================================================
 
   Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.black.withValues(
-              alpha: 0.06,
-            ),
+    return SnobWebHeader(
+      onHome: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => const BottomNavigation(),
+          ),
+          (route) => false,
+        );
+      },
+      actions: const [
+        Text(
+          '여행 성향 테스트',
+          style: TextStyle(
+            fontSize: 14,
+            color: textColor,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 1200,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: 18,
-            ),
-            child: Row(
-              children: [
-                // ------------------------------------------------
-                // SNOB 로고
-                // ------------------------------------------------
-
-                const Text(
-                  'SNOB',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
-                    color: snobGreen,
-                  ),
-                ),
-
-                const Spacer(),
-
-                // ------------------------------------------------
-                // 테스트 표시
-                // ------------------------------------------------
-
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        backgroundColor,
-                    borderRadius:
-                        BorderRadius.circular(30),
-                  ),
-                  child: const Text(
-                    'TRAVEL TEST',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: textColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 
   // ============================================================
-  // 진행률 영역
+  // 진행률
   // ============================================================
 
   Widget _buildProgressSection() {
-    final total =
-        shuffledQuestions.length;
-
+    final total = shuffledQuestions.length;
     final progress =
         (currentQuestion + 1) / total;
 
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text(
-              'TRAVEL PERSONALITY TEST',
+            const Text(
+              '여행 성향 테스트',
               style: TextStyle(
-                fontSize: 12,
-                fontWeight:
-                    FontWeight.w700,
-                letterSpacing: 1.2,
-                color: Colors.grey.shade600,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: snobGreen,
               ),
             ),
 
@@ -387,8 +332,7 @@ class _PersonalityTestScreenState
               '${currentQuestion + 1} / $total',
               style: const TextStyle(
                 fontSize: 14,
-                fontWeight:
-                    FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: textColor,
               ),
             ),
@@ -398,16 +342,14 @@ class _PersonalityTestScreenState
         const SizedBox(height: 12),
 
         ClipRRect(
-          borderRadius:
-              BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: progress,
-            minHeight: 7,
+            minHeight: 6,
             backgroundColor:
-                Colors.grey.shade200,
+                const Color(0xFFE1E8E2),
             valueColor:
-                const AlwaysStoppedAnimation<
-                    Color>(
+                const AlwaysStoppedAnimation<Color>(
               snobGreen,
             ),
           ),
@@ -422,39 +364,30 @@ class _PersonalityTestScreenState
 
   Widget _buildQuestion(
     Question question,
+    bool isDesktop,
   ) {
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Q${currentQuestion + 1}',
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: snobGreen,
-          ),
-        ),
-
-        const SizedBox(height: 18),
-
-        Text(
           question.question,
-          style: const TextStyle(
-            fontSize: 32,
+          style: TextStyle(
+            fontSize: isDesktop ? 36 : 26,
             height: 1.35,
             fontWeight: FontWeight.w800,
             color: textColor,
+            letterSpacing: -0.8,
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
 
-        Text(
-          '나에게 더 가까운 여행 방식을 선택해주세요.',
+        const Text(
+          '나에게 더 가까운 여행 방식을 선택해 주세요.',
           style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade600,
+            fontSize: 15,
+            height: 1.6,
+            color: Color(0xFF69736C),
           ),
         ),
       ],
@@ -462,207 +395,112 @@ class _PersonalityTestScreenState
   }
 
   // ============================================================
-  // 답변 카드
+  // 답변 선택 버튼
   // ============================================================
 
   Widget _buildAnswerCard(
     Answer answer,
     int index,
   ) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius:
-            BorderRadius.circular(18),
-        onTap: () {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: () {
           selectAnswer(answer);
         },
-        child: Ink(
-          width: double.infinity,
-          padding:
-              const EdgeInsets.symmetric(
-            horizontal: 22,
-            vertical: 20,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: textColor,
+          minimumSize: const Size(0, 68),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 18,
           ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius:
-                BorderRadius.circular(18),
-            border: Border.all(
-              color: Colors.grey.shade200,
-              width: 1.2,
+          alignment: Alignment.centerLeft,
+          side: const BorderSide(
+            color: Color(0xFFDCE3DE),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Row(
+          children: [
+            Text(
+              '${index + 1}.',
+              style: const TextStyle(
+                fontSize: 15,
+                color: snobGreen,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black
-                    .withValues(alpha: 0.035),
-                blurRadius: 15,
-                offset:
-                    const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // --------------------------------------------------
-              // 선택지 번호
-              // --------------------------------------------------
 
-              Container(
-                width: 38,
-                height: 38,
-                alignment:
-                    Alignment.center,
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style:
-                      const TextStyle(
-                    fontSize: 14,
-                    fontWeight:
-                        FontWeight.w700,
-                    color: textColor,
-                  ),
+            const SizedBox(width: 14),
+
+            Expanded(
+              child: Text(
+                answer.text,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: textColor,
+                  height: 1.5,
                 ),
               ),
+            ),
 
-              const SizedBox(width: 16),
+            const SizedBox(width: 12),
 
-              // --------------------------------------------------
-              // 답변 텍스트
-              // --------------------------------------------------
-
-              Expanded(
-                child: Text(
-                  answer.text,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    height: 1.4,
-                    fontWeight:
-                        FontWeight.w600,
-                    color: textColor,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              // --------------------------------------------------
-              // 화살표
-              // --------------------------------------------------
-
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: Colors.grey.shade400,
-              ),
-            ],
-          ),
+            const Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: snobGreen,
+            ),
+          ],
         ),
       ),
     );
   }
 
   // ============================================================
-  // 테스트 카드
+  // 답변 목록
   // ============================================================
 
-  Widget _buildTestCard(
-    Question question,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(42),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(28),
-        border: Border.all(
-          color: Colors.black
-              .withValues(alpha: 0.05),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black
-                .withValues(alpha: 0.045),
-            blurRadius: 35,
-            offset:
-                const Offset(0, 15),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
-        children: [
-          // ------------------------------------------------------
-          // 진행률
-          // ------------------------------------------------------
-
-          _buildProgressSection(),
-
-          const SizedBox(height: 46),
-
-          // ------------------------------------------------------
-          // 질문
-          // ------------------------------------------------------
-
-          _buildQuestion(question),
-
-          const SizedBox(height: 40),
-
-          // ------------------------------------------------------
-          // 답변
-          // ------------------------------------------------------
-
-          Column(
-            children:
-                shuffledAnswers
-                    .asMap()
-                    .entries
-                    .map(
-                      (entry) {
-                        return Padding(
-                          padding:
-                              const EdgeInsets.only(
-                            bottom: 14,
-                          ),
-                          child:
-                              _buildAnswerCard(
-                            entry.value,
-                            entry.key,
-                          ),
-                        );
-                      },
-                    )
-                    .toList(),
-          ),
-
-          const SizedBox(height: 8),
-
-          // ------------------------------------------------------
-          // 하단 안내
-          // ------------------------------------------------------
-
-          Center(
-            child: Text(
-              '선택하면 다음 질문으로 이동합니다.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade500,
+  Widget _buildAnswers() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...shuffledAnswers
+            .asMap()
+            .entries
+            .map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(
+                  bottom: 12,
+                ),
+                child: _buildAnswerCard(
+                  entry.value,
+                  entry.key,
+                ),
               ),
             ),
+
+        const SizedBox(height: 8),
+
+        const Text(
+          '답변을 선택하면 다음 질문으로 이동합니다.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            color: Color(0xFF69736C),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // ============================================================
-  // 화면
+  // 반응형 화면
   // ============================================================
 
   @override
@@ -675,47 +513,64 @@ class _PersonalityTestScreenState
       body: SafeArea(
         child: Column(
           children: [
-            // ======================================================
-            // 웹 헤더
-            // ======================================================
-
             _buildHeader(),
-
-            // ======================================================
-            // 본문
-            // ======================================================
 
             Expanded(
               child: LayoutBuilder(
-                builder: (
-                  context,
-                  constraints,
-                ) {
-                  final isMobile =
-                      constraints.maxWidth < 700;
-
-                  final horizontalPadding =
-                      isMobile ? 18.0 : 32.0;
-
-                  final verticalPadding =
-                      isMobile ? 24.0 : 48.0;
+                builder: (context, constraints) {
+                  final bool isDesktop =
+                      constraints.maxWidth >= 900;
 
                   return SingleChildScrollView(
-                    padding:
-                        EdgeInsets.symmetric(
-                      horizontal:
-                          horizontalPadding,
-                      vertical:
-                          verticalPadding,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 32 : 20,
+                      vertical: isDesktop ? 64 : 28,
                     ),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints:
-                            const BoxConstraints(
-                          maxWidth: 760,
+                        constraints: const BoxConstraints(
+                          maxWidth: 1120,
                         ),
-                        child: _buildTestCard(
-                          question,
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.stretch,
+                          children: [
+                            _buildProgressSection(),
+
+                            SizedBox(
+                              height: isDesktop ? 64 : 32,
+                            ),
+
+                            if (isDesktop)
+                              Row(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: _buildQuestion(
+                                      question,
+                                      true,
+                                    ),
+                                  ),
+
+                                  const SizedBox(width: 64),
+
+                                  Expanded(
+                                    child: _buildAnswers(),
+                                  ),
+                                ],
+                              )
+                            else ...[
+                              _buildQuestion(
+                                question,
+                                false,
+                              ),
+
+                              const SizedBox(height: 28),
+
+                              _buildAnswers(),
+                            ],
+                          ],
                         ),
                       ),
                     ),
