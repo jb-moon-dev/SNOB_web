@@ -1889,6 +1889,7 @@ class _CourseResultScreenState
                                            builder: (_) =>
                                                ItineraryScreen(
                                              travelPlan: travelPlan,
+                                             fromCourse: true,
                                            ),
                                          ),
                                        );
@@ -2586,6 +2587,7 @@ class _CourseResultScreenState
                                           builder: (_) =>
                                               ItineraryScreen(
                                             travelPlan: travelPlan,
+                                            fromCourse: true,
                                           ),
                                         ),
                                       );
