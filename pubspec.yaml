@@ -55,3 +55,17 @@ flutter:
     - assets/data/snob_concentration.json
     - assets/data/region_vectors_canonical.json
     - assets/home_hero.png
+
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/Pretendard-Regular.otf
+          weight: 400
+        - asset: assets/Pretendard-Medium.otf
+          weight: 500
+        - asset: assets/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: assets/Pretendard-Bold.otf
+          weight: 700
+        - asset: assets/Pretendard-ExtraBold.otf
+          weight: 800
