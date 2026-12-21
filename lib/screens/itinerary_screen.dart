@@ -9,13 +9,16 @@ import '../../widgets/tourism_image.dart';
 
 import '../widgets/snob_logo.dart';
 import '../widgets/bottom_navigation.dart';
+import 'trip/course/result_screen.dart';
 
 class ItineraryScreen extends StatefulWidget {
   final TravelPlan travelPlan;
+  final bool fromCourse;
 
   const ItineraryScreen({
     super.key,
     required this.travelPlan,
+    this.fromCourse = false,
   });
 
   @override
@@ -386,6 +389,27 @@ class _ItineraryScreenState
   // 장소 검색
   // ============================================================
 
+  Future<void> _showRecommendedPlaces() async {
+    await _savePlan();
+
+    if (!mounted) return;
+
+    if (widget.fromCourse &&
+        Navigator.of(context).canPop()) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CourseResultScreen(
+          regionName: travelPlan.regionName,
+        ),
+      ),
+    );
+  }
+  
   Future<void> _showPlaceSearch() async {
     final place = await showModalBottomSheet<KakaoPlace>(
       context: context,
@@ -1695,14 +1719,33 @@ class _ItineraryScreenState
 
         const SizedBox(width: 10),
 
-        FilledButton.icon(
-          onPressed: _showPlaceSearch,
-          icon: const Icon(
-            Icons.add_location_alt_outlined,
-            size: 18,
-          ),
-          label: const Text(
-            '장소 추가',
+                SizedBox(
+          width: 180,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: _showPlaceSearch,
+                icon: const Icon(
+                  Icons.add_location_alt_outlined,
+                  size: 18,
+                ),
+                label: const Text('장소 추가'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _showRecommendedPlaces,
+                icon: const Icon(
+                  Icons.explore_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  '추천 관광지 다시보기',
+                ),
+              ),
+            ],
           ),
         ),
       ],
