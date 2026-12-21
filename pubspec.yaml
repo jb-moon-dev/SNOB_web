@@ -59,13 +59,13 @@ flutter:
   fonts:
     - family: Pretendard
       fonts:
-        - asset: assets/Pretendard-Regular.otf
+        - asset: assets/Pretendard-Regular.woff
           weight: 400
-        - asset: assets/Pretendard-Medium.otf
+        - asset: assets/Pretendard-Medium.woff
           weight: 500
-        - asset: assets/Pretendard-SemiBold.otf
+        - asset: assets/Pretendard-SemiBold.woff
           weight: 600
-        - asset: assets/Pretendard-Bold.otf
+        - asset: assets/Pretendard-Bold.woff
           weight: 700
-        - asset: assets/Pretendard-ExtraBold.otf
+        - asset: assets/Pretendard-ExtraBold.woff
           weight: 800
