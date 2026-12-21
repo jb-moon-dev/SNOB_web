@@ -3,6 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import '../../widgets/snob_logo.dart';
+import '../../widgets/bottom_navigation.dart';
+import 'package:flutter/foundation.dart';
 
 class NotificationSettingsScreen
     extends StatefulWidget {
@@ -60,6 +63,10 @@ class _NotificationSettingsScreenState
   // ============================================================
 
   Future<void> _initializeNotifications() async {
+    if (kIsWeb) {
+      await _loadSettings();
+      return;
+    }
     // 시간대 데이터 초기화
     tz.initializeTimeZones();
 
@@ -423,133 +430,149 @@ class _NotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text(
-          '알림 설정',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+      backgroundColor: const Color(0xFFFAFAF8),
+
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(72),
+        child: SafeArea(
+          bottom: false,
+          child: SnobWebHeader(
+            onHome: () {
+              Navigator.of(context)
+                  .pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const BottomNavigation(),
+                ),
+                (route) => false,
+              );
+            },
+            actions: [
+              IconButton(
+                tooltip: '뒤로 가기',
+                onPressed: () {
+                  Navigator.maybePop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back,
+                ),
+              ),
+            ],
           ),
         ),
       ),
       body: isLoading
           ? const Center(
-              child:
-                  CircularProgressIndicator(),
+              child: CircularProgressIndicator(),
             )
-          : ListView(
-              padding:
-                  const EdgeInsets.fromLTRB(
-                20,
-                10,
-                20,
-                40,
-              ),
-              children: [
-                _buildHeader(),
-
-                const SizedBox(
-                  height: 24,
+          : Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(
+                  maxWidth: 840,
                 ),
-
-                _buildSwitch(
-                  title: '여행지 추천',
-                  subtitle:
-                      '나에게 맞는 여행지를 알려드려요.',
-                  value:
-                      travelRecommendation,
-                  onChanged: (value) {
-                    setState(() {
-                      travelRecommendation =
-                          value;
-                    });
-
-                    _setValue(
-                      'notification_recommendation',
-                      value,
-                    );
-                  },
-                ),
-
-                _buildDivider(),
-
-                _buildSwitch(
-                  title: '여행 일정 알림',
-                  subtitle:
-                      '여행 일정과 관련된 알림을 받아요.',
-                  value:
-                      travelReminder,
-                  onChanged: (value) {
-                    setState(() {
-                      travelReminder =
-                          value;
-                    });
-
-                    _setValue(
-                      'notification_reminder',
-                      value,
-                    );
-                  },
-                ),
-
-                _buildDivider(),
-
-                _buildSwitch(
-                  title: '오늘의 SNOB',
-                  subtitle:
-                      '매일 새로운 여행 문구를 받아요.',
-                  value:
-                      snobMessage,
-                  onChanged: (value) {
-                    setState(() {
-                      snobMessage =
-                          value;
-                    });
-
-                    _setValue(
-                      'notification_snob',
-                      value,
-                    );
-                  },
-                ),
-
-                const SizedBox(
-                  height: 30,
-                ),
-
-                // ------------------------------------------------
-                // 테스트 버튼
-                // ------------------------------------------------
-
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed:
-                        _showTestNotification,
-                    style:
-                        OutlinedButton.styleFrom(
-                      padding:
-                          const EdgeInsets
-                              .symmetric(
-                        vertical: 14,
+                child: ListView(
+                  padding:
+                      const EdgeInsets.all(28),
+                  children: [
+                    const Text(
+                      '알림 설정',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight:
+                            FontWeight.w800,
                       ),
-                      shape:
-                          RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(
-                          12,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    if (kIsWeb)
+                      Container(
+                        padding:
+                            const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFFEAF2EC),
+                          borderRadius:
+                              BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          '현재 웹 버전에서는 예약 알림을 지원하지 않아요.',
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.6,
+                            color: Color(0xFF1F4A3A),
+                          ),
+                        ),
+                      )
+                    else ...[
+                      _buildSwitch(
+                        title: '여행지 추천',
+                        subtitle:
+                            '나에게 맞는 여행지를 알려드려요.',
+                        value: travelRecommendation,
+                        onChanged: (value) {
+                          setState(() {
+                            travelRecommendation = value;
+                          });
+
+                          _setValue(
+                            'notification_recommendation',
+                            value,
+                          );
+                        },
+                      ),
+
+                      _buildDivider(),
+
+                      _buildSwitch(
+                        title: '여행 일정 알림',
+                        subtitle:
+                            '여행 일정에 관한 알림을 받아요.',
+                        value: travelReminder,
+                        onChanged: (value) {
+                          setState(() {
+                            travelReminder = value;
+                          });
+
+                          _setValue(
+                            'notification_reminder',
+                            value,
+                          );
+                        },
+                      ),
+
+                      _buildDivider(),
+
+                      _buildSwitch(
+                        title: '오늘의 SNOB',
+                        subtitle:
+                            '새로운 여행 문구를 받아요.',
+                        value: snobMessage,
+                        onChanged: (value) {
+                          setState(() {
+                            snobMessage = value;
+                          });
+
+                          _setValue(
+                            'notification_snob',
+                            value,
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      OutlinedButton(
+                        onPressed: _showTestNotification,
+                        child: const Text(
+                          '알림 테스트하기',
                         ),
                       ),
-                    ),
-                    child: const Text(
-                      '알림 테스트하기',
-                    ),
-                  ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
     );
   }
