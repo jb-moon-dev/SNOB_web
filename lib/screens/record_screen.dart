@@ -5,6 +5,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../services/trip_record_storage.dart';
 
+import '../widgets/snob_logo.dart';
+import '../widgets/bottom_navigation.dart';
+
 // ================================================================
 // 기록 화면
 // ================================================================
@@ -314,382 +317,225 @@ class RecordScreenState extends State<RecordScreen> {
     TripRecord record,
   ) {
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: InkWell(
+        borderRadius: BorderRadius.circular(8),
         onTap: () => _openRecord(index),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: const Color(0xFFE8EAE5),
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(8),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: _buildRecordImage(record),
+              ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.035),
-                blurRadius: 18,
-                offset: const Offset(
-                  0,
-                  7,
-                ),
+
+            const SizedBox(height: 16),
+
+            Text(
+              '${record.regionName} 여행',
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ==================================================
-              // 대표 사진
-              // ==================================================
+            ),
 
-              SizedBox(
-                height: 230,
-                width: double.infinity,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: _buildRecordImage(
-                        record,
-                      ),
-                    ),
+            const SizedBox(height: 8),
 
-                    // 사진 위 지역 표시
-                    Positioned(
-                      top: 14,
-                      left: 14,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.92),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          record.regionName,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // 사진 추가 버튼
-                    Positioned(
-                      right: 14,
-                      bottom: 14,
-                      child: Material(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        elevation: 2,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            _addPhotoToRecord(index);
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 9,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.add_a_photo_outlined,
-                                  size: 16,
-                                ),
-                                SizedBox(
-                                  width: 6,
-                                ),
-                                Text(
-                                  '사진 추가',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            Text(
+              '${_formatDate(record.startDate)}'
+              ' — '
+              '${_formatDate(record.endDate)}',
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF69736C),
               ),
+            ),
 
-              // ==================================================
-              // 카드 정보
-              // ==================================================
+            const SizedBox(height: 10),
 
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  18,
-                  16,
-                  18,
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              children: [
+                Text(
+                  '${record.visitedPlaces.length}곳 방문',
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ----------------------------------------------
-                    // 여행 제목 + 삭제
-                    // ----------------------------------------------
-
-                    Row(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${record.regionName} 여행',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(
-                          width: 8,
-                        ),
-
-                        IconButton(
-                          onPressed: () {
-                            _deleteRecord(index);
-                          },
-                          tooltip: '삭제',
-                          visualDensity:
-                              VisualDensity.compact,
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: Colors.grey.shade500,
-                            size: 21,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(
-                      height: 8,
-                    ),
-
-                    // ----------------------------------------------
-                    // 날짜
-                    // ----------------------------------------------
-
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_outlined,
-                          size: 15,
-                          color: Colors.grey.shade600,
-                        ),
-                        const SizedBox(
-                          width: 7,
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${_formatDate(record.startDate)}'
-                            ' — '
-                            '${_formatDate(record.endDate)}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(
-                      height: 10,
-                    ),
-
-                    // ----------------------------------------------
-                    // 여행 정보
-                    // ----------------------------------------------
-
-                    Row(
-                      children: [
-                        _buildInfoChip(
-                          icon: Icons.location_on_outlined,
-                          text:
-                              '${record.visitedPlaces.length}곳 방문',
-                        ),
-                        const SizedBox(
-                          width: 8,
-                        ),
-                        _buildInfoChip(
-                          icon: Icons.nights_stay_outlined,
-                          text:
-                              '${_getTravelDays(record)}일 여행',
-                        ),
-                      ],
-                    ),
-                  ],
+                Text(
+                  '${_getTravelDays(record)}일 여행',
                 ),
-              ),
-            ],
-          ),
+                Text(
+                  '사진 ${record.photoPaths.length}장',
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: () =>
+                      _addPhotoToRecord(index),
+                  icon: const Icon(
+                    Icons.add_a_photo_outlined,
+                    size: 18,
+                  ),
+                  label: const Text('사진 추가'),
+                ),
+
+                const Spacer(),
+
+                IconButton(
+                  onPressed: () =>
+                      _deleteRecord(index),
+                  tooltip: '기록 삭제',
+                  icon: const Icon(
+                    Icons.delete_outline,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // ==============================================================
-  // 정보 칩
-  // ==============================================================
+  // ============================================================
+  // 여행 기록 요약
+  // ============================================================
 
-  Widget _buildInfoChip({
-    required IconData icon,
-    required String text,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F6F3),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: 14,
-            color: Colors.grey.shade600,
+  Widget _buildSummaryItem(
+    String title,
+    String value,
+  ) {
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 14,
+            color: Color(0xFF69736C),
           ),
-          const SizedBox(
-            width: 5,
+        ),
+
+        const SizedBox(height: 8),
+
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1F4A3A),
           ),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade700,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  // ==============================================================
+  // ============================================================
   // 빈 기록 화면
-  // ==============================================================
+  // ============================================================
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
+    return const Padding(
+      padding: EdgeInsets.symmetric(
         vertical: 80,
-        horizontal: 20,
       ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFFE8EAE5),
-        ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 82,
-            height: 82,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF0F2ED),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
+      child: Center(
+        child: Column(
+          children: [
+            Icon(
               Icons.photo_album_outlined,
-              size: 38,
-              color: Colors.grey.shade500,
+              size: 48,
+              color: Colors.grey,
             ),
-          ),
 
-          const SizedBox(
-            height: 20,
-          ),
+            SizedBox(height: 20),
 
-          const Text(
-            '아직 여행 기록이 없어요',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
+            Text(
+              '아직 여행 기록이 없어요.',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
 
-          const SizedBox(
-            height: 9,
-          ),
+            SizedBox(height: 10),
 
-          Text(
-            '여행을 완료하면 이곳에\n'
-            '나만의 여행 기록이 남아요.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.6,
-              color: Colors.grey.shade600,
+            Text(
+              '여행을 완료하면 사진과 추억을 기록할 수 있어요.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Color(0xFF69736C),
+                height: 1.6,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // ==============================================================
-  // Build
-  // ==============================================================
+  // ============================================================
+  // 기록 목록 화면
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F4),
+      backgroundColor:
+          const Color(0xFFFAFAF8),
+
       appBar: widget.showBackButton
-          ? AppBar(
-              backgroundColor: const Color(0xFFF6F7F4),
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: Colors.black,
+          ? PreferredSize(
+              preferredSize:
+                  const Size.fromHeight(72),
+              child: SafeArea(
+                bottom: false,
+                child: SnobWebHeader(
+                  onHome: () {
+                    Navigator.of(context)
+                        .pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const BottomNavigation(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  actions: [
+                    IconButton(
+                      tooltip: '뒤로 가기',
+                      onPressed: () {
+                        Navigator.maybePop(context);
+                      },
+                      icon: const Icon(
+                        Icons.arrow_back,
+                      ),
+                    ),
+                  ],
                 ),
-                tooltip: '뒤로 가기',
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
               ),
             )
           : null,
+
       body: SafeArea(
         child: _isLoading
             ? const Center(
                 child: CircularProgressIndicator(),
               )
             : LayoutBuilder(
-                builder: (
-                  context,
-                  constraints,
-                ) {
-                  final width = constraints.maxWidth;
-
-                  final isMobile = width < 700;
-                  final isTablet =
-                      width >= 700 && width < 1100;
+                builder: (context, constraints) {
+                  final isDesktop =
+                      constraints.maxWidth >= 900;
 
                   return RefreshIndicator(
                     onRefresh: loadRecords,
@@ -698,368 +544,134 @@ class RecordScreenState extends State<RecordScreen> {
                           const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.symmetric(
                         horizontal:
-                            isMobile ? 18 : 32,
+                            isDesktop ? 32 : 20,
                         vertical:
-                            isMobile ? 24 : 34,
+                            isDesktop ? 40 : 24,
                       ),
-										child: Center(
-											child: ConstrainedBox(
-												constraints: const BoxConstraints(
-													maxWidth: 1280,
-												),
-												child: Column(
-													crossAxisAlignment: CrossAxisAlignment.start,
-													children: [
-														// ==================================================
-														// 상단 헤더
-														// ==================================================
-														LayoutBuilder(
-															builder: (
-																context,
-																headerConstraints,
-															) {
-																final double contentWidth =
-																	headerConstraints.maxWidth;
-
-																final bool compactHeader =
-																	contentWidth < 900;
-
-                                final headerText = SizedBox(
-                                  width: double.infinity,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'TRAVEL RECORD',
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.visible,
-                                        style: TextStyle(
-                                          fontSize:
-                                              isMobile ? 11 : 12,
-                                          fontWeight:
-                                              FontWeight.bold,
-                                          letterSpacing: 2.2,
-                                          color:
-                                              Colors.grey.shade600,
-                                        ),
-                                      ),
-
-                                      const SizedBox(
-                                        height: 8,
-                                      ),
-
-                                      Text(
-                                        '나의 여행 기록',
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow:
-                                            TextOverflow.visible,
-                                        style: TextStyle(
-                                          fontSize:
-                                              isMobile ? 28 : 36,
-                                          fontWeight:
-                                              FontWeight.w800,
-                                          letterSpacing: -1.2,
-                                        ),
-                                      ),
-
-                                      const SizedBox(
-                                        height: 8,
-                                      ),
-
-                                      Text(
-                                        '다녀온 여행을 사진과 함께 다시 만나보세요.',
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow:
-                                            TextOverflow.visible,
-                                        style: TextStyle(
-                                          fontSize:
-                                              isMobile ? 13 : 15,
-                                          color:
-                                              Colors.grey.shade600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-
-																if (compactHeader) {
-																	return Column(
-																		crossAxisAlignment:
-																			CrossAxisAlignment.start,
-																		mainAxisSize:
-																			MainAxisSize.min,
-																		children: [
-																			headerText,
-
-																			const SizedBox(height: 16),
-
-																			OutlinedButton.icon(
-																				onPressed: loadRecords,
-																				icon: const Icon(
-																					Icons.refresh_outlined,
-																					size: 18,
-																				),
-																				label: const Text(
-																					'새로고침',
-																				),
-																			),
-																		],
-																	);
-																}
-
-																return Row(
-																	crossAxisAlignment:
-																		CrossAxisAlignment.start,
-																	children: [
-																		Expanded(
-																			child: headerText,
-																		),
-
-																		const SizedBox(width: 24),
-
-																		OutlinedButton.icon(
-																			onPressed: loadRecords,
-																			icon: const Icon(
-																				Icons.refresh_outlined,
-																				size: 18,
-																			),
-																			label: const Text(
-																				'새로고침',
-																			),
-																		),
-																	],
-																);
-															},
-														),
-
-														const SizedBox(height: 28),
-                              // ==================================================
-                              // 여행 요약
-                              // ==================================================
-
-                              Container(
-                                width: double.infinity,
-                                padding: EdgeInsets.all(
-                                  isMobile ? 18 : 24,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius:
-                                      BorderRadius.circular(
-                                    22,
-                                  ),
-                                  border: Border.all(
-                                    color: const Color(
-                                      0xFFE8EAE5,
-                                    ),
-                                  ),
-                                ),
-                                child: isMobile
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment
-                                                .start,
-                                        children: [
-                                          _buildSummaryItem(
-                                            icon: Icons
-                                                .luggage_outlined,
-                                            title:
-                                                '총 여행',
-                                            value:
-                                                '${_records.length}회',
-                                          ),
-                                          const SizedBox(
-                                            height: 16,
-                                          ),
-                                          _buildSummaryItem(
-                                            icon: Icons
-                                                .location_on_outlined,
-                                            title:
-                                                '최근 여행',
-                                            value:
-                                                _records
-                                                        .isNotEmpty
-                                                    ? _records
-                                                        .first
-                                                        .regionName
-                                                    : '-',
-                                          ),
-                                        ],
-                                      )
-                                    : Row(
-                                        children: [
-                                          Expanded(
-                                            child:
-                                                _buildSummaryItem(
-                                              icon: Icons
-                                                  .luggage_outlined,
-                                              title:
-                                                  '총 여행',
-                                              value:
-                                                  '${_records.length}회',
-                                            ),
-                                          ),
-                                          Container(
-                                            width: 1,
-                                            height: 42,
-                                            color:
-                                                const Color(
-                                              0xFFE5E7E2,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child:
-                                                Padding(
-                                              padding:
-                                                  const EdgeInsets
-                                                      .only(
-                                                left: 28,
-                                              ),
-                                              child:
-                                                  _buildSummaryItem(
-                                                icon: Icons
-                                                    .location_on_outlined,
-                                                title:
-                                                    '최근 여행',
-                                                value: _records
-                                                        .isNotEmpty
-                                                    ? _records
-                                                        .first
-                                                        .regionName
-                                                    : '-',
-                                              ),
-                                            ),
-                                          ),
-                                          Container(
-                                            width: 1,
-                                            height: 42,
-                                            color:
-                                                const Color(
-                                              0xFFE5E7E2,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child:
-                                                Padding(
-                                              padding:
-                                                  const EdgeInsets
-                                                      .only(
-                                                left: 28,
-                                              ),
-                                              child:
-                                                  _buildSummaryItem(
-                                                icon: Icons
-                                                    .calendar_today_outlined,
-                                                title:
-                                                    '최근 여행일',
-                                                value: _records
-                                                        .isNotEmpty
-                                                    ? _formatDate(
-                                                        _records
-                                                            .first
-                                                            .startDate,
-                                                      )
-                                                    : '-',
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                              ),
-
-                              const SizedBox(
-                                height: 42,
-                              ),
-
-                              // ==================================================
-                              // 기록 제목
-                              // ==================================================
-
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints:
+                              const BoxConstraints(
+                            maxWidth: 1240,
+                          ),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.stretch,
+                            children: [
                               Row(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.end,
                                 children: [
-                                  const Expanded(
+                                  Expanded(
                                     child: Text(
-                                      '여행 기록',
+                                      '나의 여행 기록',
                                       style: TextStyle(
-                                        fontSize: 23,
+                                        fontSize:
+                                            isDesktop ? 36 : 28,
                                         fontWeight:
-                                            FontWeight.bold,
-                                        letterSpacing:
-                                            -0.5,
+                                            FontWeight.w800,
                                       ),
                                     ),
                                   ),
-                                  Text(
-                                    '${_records.length}개의 기록',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors
-                                          .grey
-                                          .shade600,
+
+                                  IconButton(
+                                    onPressed: loadRecords,
+                                    tooltip: '새로고침',
+                                    icon: const Icon(
+                                      Icons.refresh,
                                     ),
                                   ),
                                 ],
                               ),
 
-                              const SizedBox(
-                                height: 18,
+                              const SizedBox(height: 10),
+
+                              const Text(
+                                '다녀온 여행을 사진과 함께 다시 만나보세요.',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color:
+                                      Color(0xFF69736C),
+                                ),
                               ),
 
-                              // ==================================================
-                              // 기록이 없는 경우
-                              // ==================================================
+                              const SizedBox(height: 32),
+
+                              Wrap(
+                                spacing: 48,
+                                runSpacing: 24,
+                                children: [
+                                  _buildSummaryItem(
+                                    '총 여행',
+                                    '${_records.length}회',
+                                  ),
+
+                                  _buildSummaryItem(
+                                    '최근 여행',
+                                    _records.isEmpty
+                                        ? '-'
+                                        : _records.first.regionName,
+                                  ),
+
+                                  _buildSummaryItem(
+                                    '최근 여행일',
+                                    _records.isEmpty
+                                        ? '-'
+                                        : _formatDate(
+                                            _records.first.startDate,
+                                          ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 30),
+
+                              const Divider(),
+
+                              const SizedBox(height: 30),
 
                               if (_records.isEmpty)
                                 _buildEmptyState()
-
-                              // ==================================================
-                              // 여행 기록 갤러리
-                              // ==================================================
-
                               else
-                                GridView.builder(
-                                  shrinkWrap: true,
-                                  physics:
-                                      const NeverScrollableScrollPhysics(),
-                                  itemCount:
-                                      _records.length,
-                                  gridDelegate:
-                                      SliverGridDelegateWithMaxCrossAxisExtent(
-                                    maxCrossAxisExtent:
-                                        isTablet
-                                            ? 470
-                                            : 390,
-                                    mainAxisExtent:
-                                        isMobile
-                                            ? 425
-                                            : 445,
-                                    crossAxisSpacing:
-                                        20,
-                                    mainAxisSpacing:
-                                        20,
-                                  ),
-                                  itemBuilder:
-                                      (
+                                LayoutBuilder(
+                                  builder: (
                                     context,
-                                    index,
+                                    gridConstraints,
                                   ) {
-                                    return _buildRecordCard(
-                                      index,
-                                      _records[index],
+                                    final width =
+                                        gridConstraints.maxWidth;
+
+                                    final columns =
+                                        width >= 1000
+                                            ? 3
+                                            : width >= 600
+                                                ? 2
+                                                : 1;
+
+                                    final cardWidth =
+                                        (width -
+                                                (columns - 1) * 24) /
+                                            columns;
+
+                                    return Wrap(
+                                      spacing: 24,
+                                      runSpacing: 36,
+                                      children: [
+                                        for (
+                                          int index = 0;
+                                          index < _records.length;
+                                          index++
+                                        )
+                                          SizedBox(
+                                            width: cardWidth,
+                                            child:
+                                                _buildRecordCard(
+                                              index,
+                                              _records[index],
+                                            ),
+                                          ),
+                                      ],
                                     );
                                   },
                                 ),
-
-                              const SizedBox(
-                                height: 50,
-                              ),
                             ],
                           ),
                         ),
@@ -1069,60 +681,6 @@ class RecordScreenState extends State<RecordScreen> {
                 },
               ),
       ),
-    );
-  }
-
-  // ==============================================================
-  // 요약 정보
-  // ==============================================================
-
-  Widget _buildSummaryItem({
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF0F2ED),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(
-            icon,
-            size: 21,
-            color: Colors.grey.shade700,
-          ),
-        ),
-        const SizedBox(
-          width: 12,
-        ),
-        Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
-            ),
-            const SizedBox(
-              height: 3,
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }
@@ -1269,372 +827,464 @@ class _TravelRecordDetailScreenState
   // Build
   // ==============================================================
 
+  // ============================================================
+  // 사진 표시
+  // ============================================================
+
+  Widget _buildPhoto(
+    String photo, {
+    BoxFit fit = BoxFit.cover,
+  }) {
+    try {
+      return Image.memory(
+        base64Decode(photo),
+        width: double.infinity,
+        height: double.infinity,
+        fit: fit,
+        errorBuilder: (_, __, ___) {
+          return const Center(
+            child: Icon(
+              Icons.broken_image_outlined,
+              size: 36,
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      return const Center(
+        child: Text(
+          '사진을 불러올 수 없어요.',
+        ),
+      );
+    }
+  }
+
+  // ============================================================
+  // 전체 사진 앨범
+  // ============================================================
+
+  void _openAlbum(int initialIndex) {
+    final photos = widget.record.photoPaths;
+
+    if (photos.isEmpty) return;
+
+    int index = initialIndex;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              insetPadding:
+                  const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(
+                  maxWidth: 900,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  height:
+                      MediaQuery.of(context)
+                              .size
+                              .height *
+                          0.78,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding:
+                            const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Text(
+                              '${index + 1} / ${photos.length}',
+                              style: const TextStyle(
+                                fontWeight:
+                                    FontWeight.w700,
+                              ),
+                            ),
+
+                            const Spacer(),
+
+                            IconButton(
+                              tooltip: '닫기',
+                              onPressed: () {
+                                Navigator.pop(
+                                  dialogContext,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.close,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        child: InteractiveViewer(
+                          key: ValueKey(index),
+                          child: _buildPhoto(
+                            photos[index],
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+
+                      Padding(
+                        padding:
+                            const EdgeInsets.all(12),
+                        child: Row(
+                          mainAxisAlignment:
+                              MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              tooltip: '이전 사진',
+                              onPressed: index > 0
+                                  ? () {
+                                      setDialogState(() {
+                                        index--;
+                                      });
+                                    }
+                                  : null,
+                              icon: const Icon(
+                                Icons.chevron_left,
+                              ),
+                            ),
+
+                            const SizedBox(width: 24),
+
+                            IconButton(
+                              tooltip: '다음 사진',
+                              onPressed:
+                                  index < photos.length - 1
+                                      ? () {
+                                          setDialogState(() {
+                                            index++;
+                                          });
+                                        }
+                                      : null,
+                              icon: const Icon(
+                                Icons.chevron_right,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // ============================================================
+  // 여행 사진 갤러리
+  // ============================================================
+
+  Widget _buildAlbum() {
+    final photos = widget.record.photoPaths;
+
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          crossAxisAlignment:
+              WrapCrossAlignment.center,
+          children: [
+            Text(
+              '여행 앨범 · ${photos.length}장',
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+
+            OutlinedButton.icon(
+              onPressed: _addPhoto,
+              icon: const Icon(
+                Icons.add_a_photo_outlined,
+                size: 18,
+              ),
+              label: const Text('사진 추가'),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 18),
+
+        if (photos.isEmpty)
+          Container(
+            width: double.infinity,
+            height: 240,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8EDE8),
+              borderRadius:
+                  BorderRadius.circular(8),
+            ),
+            child: const Text(
+              '여행 사진을 추가해 보세요.',
+            ),
+          )
+        else ...[
+          InkWell(
+            onTap: () => _openAlbum(0),
+            borderRadius:
+                BorderRadius.circular(8),
+            child: ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(8),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: _buildPhoto(
+                  photos.first,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          if (photos.length > 1)
+            SizedBox(
+              height: 100,
+              child: ListView.separated(
+                scrollDirection:
+                    Axis.horizontal,
+                itemCount: photos.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  return InkWell(
+                    onTap: () =>
+                        _openAlbum(index),
+                    child: ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(6),
+                      child: SizedBox(
+                        width: 100,
+                        height: 100,
+                        child:
+                            _buildPhoto(
+                          photos[index],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  // ============================================================
+  // 방문 장소 및 여행 일기
+  // ============================================================
+
+  Widget _buildDetails() {
+    final record = widget.record;
+
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          '방문한 여행지',
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+
+        const SizedBox(height: 18),
+
+        if (record.visitedPlaces.isEmpty)
+          const Text('방문한 여행지가 없습니다.')
+        else
+          for (
+            int i = 0;
+            i < record.visitedPlaces.length;
+            i++
+          )
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 10,
+              ),
+              child: Text(
+                '${i + 1}. ${record.visitedPlaces[i]}',
+                style: const TextStyle(
+                  fontSize: 16,
+                ),
+              ),
+            ),
+
+        const SizedBox(height: 20),
+
+        const Divider(),
+
+        const SizedBox(height: 24),
+
+        const Text(
+          '여행 일기',
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        TextField(
+          controller: _diaryController,
+          maxLines: 8,
+          decoration: const InputDecoration(
+            hintText:
+                '여행에서 느낀 점을 기록해 보세요.',
+            filled: true,
+            fillColor: Colors.white,
+          ),
+        ),
+
+        const SizedBox(height: 18),
+
+        FilledButton(
+          onPressed: () => _saveRecord(),
+          child: const Text('기록 저장'),
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // 여행 기록 상세 화면
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
     final record = widget.record;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F4),
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          record.regionName,
-          style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
+      backgroundColor:
+          const Color(0xFFFAFAF8),
+
+      appBar: PreferredSize(
+        preferredSize:
+            const Size.fromHeight(72),
+        child: SafeArea(
+          bottom: false,
+          child: SnobWebHeader(
+            onHome: () {
+              Navigator.of(context)
+                  .pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const BottomNavigation(),
+                ),
+                (route) => false,
+              );
+            },
+            actions: [
+              IconButton(
+                tooltip: '뒤로 가기',
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back,
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 1000,
+
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop =
+              constraints.maxWidth >= 900;
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 32 : 20,
+              vertical: isDesktop ? 40 : 24,
             ),
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                // ======================================================
-                // 대표 사진
-                // ======================================================
-
-                Container(
-                  width: double.infinity,
-                  height: 320,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius:
-                        BorderRadius.circular(20),
-                  ),
-                  child: Stack(
-                    children: [
-                      // ------------------------------------------------
-                      // 사진이 있으면 실제 사진 표시
-                      // ------------------------------------------------
-
-                      if (record.photoPaths.isNotEmpty)
-                        Positioned.fill(
-                          child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(20),
-                            child: Image.memory(
-                              base64Decode(
-                                record.photoPaths.first,
-                              ),
-                              fit: BoxFit.cover,
-                              errorBuilder: (
-                                context,
-                                error,
-                                stackTrace,
-                              ) {
-                                return const Center(
-                                  child: Text(
-                                    '📸 사진을 불러올 수 없어요',
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        )
-
-                      // ------------------------------------------------
-                      // 사진이 없으면 기본 화면
-                      // ------------------------------------------------
-
-                      else
-                        const Center(
-                          child: Text(
-                            '🌊 여행 대표사진',
-                            style: TextStyle(
-                              fontSize: 20,
-                            ),
-                          ),
-                        ),
-
-                      // ------------------------------------------------
-                      // 사진 추가 버튼
-                      // ------------------------------------------------
-
-                      Positioned(
-                        bottom: 15,
-                        right: 15,
-                        child: ElevatedButton.icon(
-                          onPressed: _addPhoto,
-                          icon: const Icon(
-                            Icons.add_a_photo,
-                          ),
-                          label: const Text(
-                            '사진 추가',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(
+                  maxWidth: 1180,
                 ),
-
-                const SizedBox(
-                  height: 25,
-                ),
-
-                // ======================================================
-                // 여행 기본 정보
-                // ======================================================
-
-                Text(
-                  '${record.regionName} 여행',
-                  style: const TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 10,
-                ),
-
-                Text(
-                  '${_formatDate(record.startDate)}'
-                  ' — '
-                  '${_formatDate(record.endDate)}',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 12,
-                ),
-
-                Row(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 19,
-                    ),
-                    const SizedBox(
-                      width: 5,
-                    ),
                     Text(
-                      '${record.visitedPlaces.length}곳 방문',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
+                      '${record.regionName} 여행',
+                      style: TextStyle(
+                        fontSize:
+                            isDesktop ? 36 : 28,
+                        fontWeight:
+                            FontWeight.w800,
                       ),
                     ),
+
+                    const SizedBox(height: 12),
+
+                    Text(
+                      '${_formatDate(record.startDate)}'
+                      ' — '
+                      '${_formatDate(record.endDate)}'
+                      '  ·  ${record.visitedPlaces.length}곳 방문',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF69736C),
+                      ),
+                    ),
+
+                    const SizedBox(height: 36),
+
+                    if (isDesktop)
+                      Row(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: _buildAlbum(),
+                          ),
+
+                          const SizedBox(width: 48),
+
+                          Expanded(
+                            flex: 4,
+                            child: _buildDetails(),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      _buildAlbum(),
+
+                      const SizedBox(height: 36),
+
+                      _buildDetails(),
+                    ],
                   ],
                 ),
-
-                const SizedBox(
-                  height: 30,
-                ),
-
-                const Divider(),
-
-                const SizedBox(
-                  height: 25,
-                ),
-
-                // ======================================================
-                // 방문 장소
-                // ======================================================
-
-                const Text(
-                  '🗺️ 방문한 여행지',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 15,
-                ),
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(20),
-                  ),
-                  child: record.visitedPlaces.isEmpty
-                      ? const Text(
-                          '방문한 여행지가 없습니다.',
-                        )
-                      : Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            for (
-                              int i = 0;
-                              i <
-                                  record
-                                      .visitedPlaces
-                                      .length;
-                              i++
-                            )
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(
-                                  bottom: 12,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment
-                                          .start,
-                                  children: [
-                                    Container(
-                                      width: 26,
-                                      height: 26,
-                                      alignment:
-                                          Alignment.center,
-                                      decoration:
-                                          BoxDecoration(
-                                        color: Colors
-                                            .blue
-                                            .shade50,
-                                        shape:
-                                            BoxShape.circle,
-                                      ),
-                                      child: Text(
-                                        '${i + 1}',
-                                        style:
-                                            const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight:
-                                              FontWeight
-                                                  .bold,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 10,
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        record
-                                            .visitedPlaces[i],
-                                        style:
-                                            const TextStyle(
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                ),
-
-                const SizedBox(
-                  height: 30,
-                ),
-
-                // ======================================================
-                // 여행 일기
-                // ======================================================
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        '✍️ 여행 일기',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 10,
-                      ),
-
-                      Text(
-                        '이번 여행은 어땠나요?',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 15,
-                      ),
-
-                      TextField(
-                        controller: _diaryController,
-                        maxLines: 8,
-                        decoration: InputDecoration(
-                          hintText:
-                              '여행에서 느낀 점을 자유롭게 기록해보세요.',
-                          filled: true,
-                          fillColor:
-                              const Color(0xFFF7F8FA),
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(
-                              15,
-                            ),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 25,
-                      ),
-
-                      // ==================================================
-                      // 저장
-                      // ==================================================
-
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: () =>
-                              _saveRecord(),
-                          child: const Text(
-                            '기록 저장',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight:
-                                  FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 30,
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
