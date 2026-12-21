@@ -8,6 +8,8 @@ import '../../../widgets/tourism_image.dart';
 
 import '../../../snob/tourism_spot.dart';
 import '../../../widgets/snob_logo.dart';
+import 'dart:ui' show PointerDeviceKind;
+import '../../../widgets/bottom_navigation.dart';
 
 
 class ResultScreen extends StatelessWidget {
@@ -28,13 +30,13 @@ class ResultScreen extends StatelessWidget {
   // ============================================================
 
   static const Color snobGreen =
-      Color(0xFF5B8C68);
+      Color(0xFF1F4A3A);
 
   static const Color backgroundColor =
-      Color(0xFFF6F7F3);
+      Color(0xFFFAFAF8);
 
   static const Color textColor =
-      Color(0xFF1F2A24);
+      Color(0xFF111612);
 
   const ResultScreen({
     super.key,
@@ -232,11 +234,12 @@ class ResultScreen extends StatelessWidget {
   // 홈으로 이동
   // ============================================================
 
-  void _goHome(
-    BuildContext context,
-  ) {
-    Navigator.of(context).popUntil(
-      (route) => route.isFirst,
+  void _goHome(BuildContext context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const BottomNavigation(),
+      ),
+      (route) => false,
     );
   }
 
@@ -299,385 +302,190 @@ class ResultScreen extends StatelessWidget {
   // 웹 헤더
   // ============================================================
 
-  Widget _buildHeader(
+  Widget _buildHeader(BuildContext context) {
+    return SnobWebHeader(
+      onHome: () => _goHome(context),
+      actions: const [
+        Text(
+          '나의 여행 성향',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: textColor,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // 성향 및 추천 지역 정보
+  // ============================================================
+
+  Widget _buildResultInfo(
     BuildContext context,
+    bool isDesktop,
   ) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.black
-                .withValues(alpha: 0.06),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '나의 여행자 유형',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF69736C),
           ),
         ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 1200,
-          ),
-          child: Padding(
-            padding:
-                const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: 18,
-            ),
-            child: Row(
-              children: [
-                // ------------------------------------------------
-                // SNOB 로고
-                // ------------------------------------------------
 
-                SnobLogo(
-                  onTap: () {
-                    _goHome(context);
-                  },
-                ),
+        const SizedBox(height: 12),
 
-                const Spacer(),
-
-                // ------------------------------------------------
-                // 현재 페이지
-                // ------------------------------------------------
-
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  decoration:
-                      BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius:
-                        BorderRadius.circular(
-                      30,
-                    ),
-                  ),
-                  child: const Text(
-                    'MY TRAVEL TYPE',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight:
-                          FontWeight.w700,
-                      letterSpacing: 1.1,
-                      color: textColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        Text(
+          personalityType,
+          style: TextStyle(
+            fontSize: isDesktop ? 38 : 28,
+            fontWeight: FontWeight.w800,
+            color: textColor,
+            height: 1.25,
+            letterSpacing: -1,
           ),
         ),
-      ),
+
+        const SizedBox(height: 16),
+
+        const Text(
+          '당신의 여행 성향을 바탕으로 '
+          'SNOB가 잘 어울리는 여행 지역을 추천했어요.',
+          style: TextStyle(
+            fontSize: 15,
+            color: Color(0xFF69736C),
+            height: 1.6,
+          ),
+        ),
+
+        const SizedBox(height: 28),
+
+        const Divider(),
+
+        const SizedBox(height: 28),
+
+        const Text(
+          '당신에게 추천하는 여행 지역',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF69736C),
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        Text(
+          recommendedRegion,
+          style: TextStyle(
+            fontSize: isDesktop ? 40 : 30,
+            fontWeight: FontWeight.w800,
+            color: snobGreen,
+            letterSpacing: -1,
+          ),
+        ),
+
+        const SizedBox(height: 28),
+
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            FilledButton(
+              onPressed: recommendedRegion
+                      .trim()
+                      .isEmpty
+                  ? null
+                  : () {
+                      _goToCourseRecommendation(
+                        context,
+                      );
+                    },
+              child: const Text(
+                '이 지역으로 여행 계획하기',
+              ),
+            ),
+
+            OutlinedButton(
+              onPressed: () {
+                _restartTest(context);
+              },
+              child: const Text(
+                '다시 테스트하기',
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   // ============================================================
-  // 유형 카드
+  // 추천 지역 대표 이미지
   // ============================================================
 
-  Widget _buildPersonalitySection(
-    bool isMobile,
+  Widget _buildRegionImage(
+    bool isDesktop,
   ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal:
-            isMobile ? 24 : 44,
-        vertical:
-            isMobile ? 30 : 42,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(28),
-        border: Border.all(
-          color: Colors.black
-              .withValues(alpha: 0.05),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black
-                .withValues(alpha: 0.035),
-            blurRadius: 30,
-            offset:
-                const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
-        children: [
-          // ------------------------------------------------------
-          // 작은 제목
-          // ------------------------------------------------------
+    final double imageHeight =
+        isDesktop ? 380 : 250;
 
-          const Text(
-            'YOUR TRAVEL PERSONALITY',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight:
-                  FontWeight.w800,
-              letterSpacing: 1.3,
-              color: snobGreen,
-            ),
-          ),
+    return FutureBuilder<TourismSpot?>(
+      future: _loadRepresentativeSpot(),
+      builder: (context, snapshot) {
+        final spot = snapshot.data;
 
-          const SizedBox(height: 18),
-
-          // ------------------------------------------------------
-          // 메인 제목
-          // ------------------------------------------------------
-
-          Text(
-            '당신의 여행 성향',
-            style: TextStyle(
-              fontSize:
-                  isMobile ? 30 : 40,
-              height: 1.2,
-              fontWeight:
-                  FontWeight.w800,
-              color: textColor,
-            ),
-          ),
-
-          const SizedBox(height: 30),
-
-          // ------------------------------------------------------
-          // 유형
-          // ------------------------------------------------------
-
-          Container(
-            width: double.infinity,
-            padding:
-                EdgeInsets.symmetric(
-              horizontal:
-                  isMobile ? 20 : 28,
-              vertical:
-                  isMobile ? 24 : 30,
-            ),
-            decoration: BoxDecoration(
-              color: backgroundColor,
+        return Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
               borderRadius:
-                  BorderRadius.circular(
-                20,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '여행자 유형',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight:
-                        FontWeight.w600,
-                    color:
-                        Colors.grey.shade600,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  personalityType,
-                  style: TextStyle(
-                    fontSize:
-                        isMobile ? 28 : 34,
-                    height: 1.25,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: textColor,
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                Text(
-                  '당신의 여행 성향을 바탕으로 '
-                  'SNOB가 잘 어울리는 여행 지역을 추천했어요.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.6,
-                    color:
-                        Colors.grey.shade600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 대표 추천 지역
-  // ============================================================
-
-  Widget _buildRecommendedRegion(
-    bool isMobile,
-  ) {
-    return FutureBuilder<
-        TourismSpot?>(
-      future:
-          _loadRepresentativeSpot(),
-      builder: (
-        context,
-        snapshot,
-      ) {
-        final isLoading =
-            snapshot.connectionState ==
-                ConnectionState.waiting;
-
-        final spot =
-            snapshot.data;
-
-        return Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius:
-                BorderRadius.circular(28),
-            border: Border.all(
-              color: Colors.black
-                  .withValues(alpha: 0.05),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black
-                    .withValues(
-                  alpha: 0.035,
-                ),
-                blurRadius: 30,
-                offset:
-                    const Offset(0, 12),
-              ),
-            ],
-          ),
-          clipBehavior:
-              Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              // --------------------------------------------------
-              // 이미지
-              // --------------------------------------------------
-
-              SizedBox(
+                  BorderRadius.circular(10),
+              child: SizedBox(
                 width: double.infinity,
-                height:
-                    isMobile ? 230 : 360,
-                child: isLoading
-                    ? Container(
-                        color:
-                            Colors.grey.shade100,
+                height: imageHeight,
+                child: snapshot.connectionState ==
+                        ConnectionState.waiting
+                    ? const Center(
                         child:
-                            const Center(
-                          child:
-                              CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        ),
+                            CircularProgressIndicator(),
                       )
-                    : TourismImage(
-                        contentId:
-                            spot?.contentId,
-                        width:
-                            double.infinity,
-                        height:
-                            isMobile
-                                ? 230
-                                : 360,
-                        fit: BoxFit.cover,
-                      ),
+                    : spot == null
+                        ? const ColoredBox(
+                            color: Color(0xFFE8EDE8),
+                            child: Center(
+                              child: Text(
+                                '대표 이미지가 없습니다.',
+                              ),
+                            ),
+                          )
+                        : TourismImage(
+                            contentId: spot.contentId,
+                            width: double.infinity,
+                            height: imageHeight,
+                            fit: BoxFit.cover,
+                          ),
               ),
+            ),
 
-              // --------------------------------------------------
-              // 지역 정보
-              // --------------------------------------------------
+            if (spot != null) ...[
+              const SizedBox(height: 12),
 
-              Padding(
-                padding:
-                    EdgeInsets.all(
-                  isMobile ? 24 : 34,
-                ),
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '당신에게 추천하는 여행지',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight:
-                            FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: snobGreen,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 12,
-                    ),
-
-                    Text(
-                      recommendedRegion,
-                      style: TextStyle(
-                        fontSize:
-                            isMobile
-                                ? 28
-                                : 38,
-                        fontWeight:
-                            FontWeight.w800,
-                        color: textColor,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 14,
-                    ),
-
-                    Text(
-                      spot?.title ??
-                          '추천 여행 지역',
-                      style: TextStyle(
-                        fontSize:
-                            isMobile
-                                ? 18
-                                : 22,
-                        fontWeight:
-                            FontWeight.w700,
-                        color: textColor,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 10,
-                    ),
-
-                    Text(
-                      '당신의 여행 성향과 잘 맞는 지역의 '
-                      '관광지를 확인해보세요.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.6,
-                        color:
-                            Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
+              Text(
+                spot.title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF69736C),
                 ),
               ),
             ],
-          ),
+          ],
         );
       },
     );
@@ -689,142 +497,52 @@ class ResultScreen extends StatelessWidget {
 
   Widget _buildSpotCard(
     TourismSpot spot,
+    bool isDesktop,
   ) {
-    return Container(
-      width: 270,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.black
-              .withValues(alpha: 0.05),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black
-                .withValues(alpha: 0.035),
-            blurRadius: 20,
-            offset:
-                const Offset(0, 8),
-          ),
-        ],
-      ),
-      clipBehavior:
-          Clip.antiAlias,
+    return SizedBox(
+      width: isDesktop ? 270 : 240,
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
         children: [
-          // ------------------------------------------------------
-          // 관광지 이미지
-          // ------------------------------------------------------
-
-          SizedBox(
-            width: double.infinity,
-            height: 180,
-            child: TourismImage(
-              contentId:
-                  spot.contentId,
-              width:
-                  double.infinity,
+          ClipRRect(
+            borderRadius:
+                BorderRadius.circular(8),
+            child: SizedBox(
+              width: double.infinity,
               height: 180,
-              fit: BoxFit.cover,
+              child: TourismImage(
+                contentId: spot.contentId,
+                width: double.infinity,
+                height: 180,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
 
-          // ------------------------------------------------------
-          // 관광지 정보
-          // ------------------------------------------------------
+          const SizedBox(height: 14),
 
-          Padding(
-            padding:
-                const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                Text(
-                  spot.title,
-                  maxLines: 2,
-                  overflow:
-                      TextOverflow.ellipsis,
-                  style:
-                      const TextStyle(
-                    fontSize: 18,
-                    height: 1.3,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: textColor,
-                  ),
-                ),
+          Text(
+            spot.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+              height: 1.3,
+            ),
+          ),
 
-                const SizedBox(
-                  height: 10,
-                ),
+          const SizedBox(height: 6),
 
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 16,
-                      color:
-                          Colors.grey.shade500,
-                    ),
-
-                    const SizedBox(
-                      width: 4,
-                    ),
-
-                    Expanded(
-                      child: Text(
-                        recommendedRegion,
-                        maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color:
-                              Colors.grey.shade600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(
-                  height: 18,
-                ),
-
-                // ------------------------------------------------
-                // 현재 데이터에서 실제로 확인 가능한 정보
-                // ------------------------------------------------
-
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration:
-                      BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius:
-                        BorderRadius.circular(
-                      20,
-                    ),
-                  ),
-                  child: const Text(
-                    'SNOB 추천 지역',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight:
-                          FontWeight.w700,
-                      color: snobGreen,
-                    ),
-                  ),
-                ),
-              ],
+          Text(
+            recommendedRegion,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF69736C),
             ),
           ),
         ],
@@ -837,388 +555,98 @@ class ResultScreen extends StatelessWidget {
   // ============================================================
 
   Widget _buildRecommendedSpots(
-    bool isMobile,
+    bool isDesktop,
   ) {
-    return FutureBuilder<
-        List<TourismSpot>>(
-      future:
-          _loadRecommendedSpots(),
-      builder: (
-        context,
-        snapshot,
-      ) {
+    return FutureBuilder<List<TourismSpot>>(
+      future: _loadRecommendedSpots(),
+      builder: (context, snapshot) {
         if (snapshot.connectionState ==
             ConnectionState.waiting) {
-          return Container(
+          return const SizedBox(
             height: 220,
-            alignment:
-                Alignment.center,
-            child:
-                const CircularProgressIndicator(
-              strokeWidth: 2,
+            child: Center(
+              child: CircularProgressIndicator(),
             ),
           );
         }
 
-        final spots =
-            snapshot.data ?? [];
+        final spots = snapshot.data ?? [];
 
         if (spots.isEmpty) {
-          return Container(
-            width: double.infinity,
-            padding:
-                const EdgeInsets.all(32),
-            decoration:
-                BoxDecoration(
-              color: Colors.white,
-              borderRadius:
-                  BorderRadius.circular(
-                22,
-              ),
+          return const Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: 32,
             ),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.travel_explore,
-                  size: 42,
-                  color:
-                      Colors.grey.shade400,
-                ),
-                const SizedBox(
-                  height: 14,
-                ),
-                const Text(
-                  '추천 관광지를 불러오지 못했어요.',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight:
-                        FontWeight.w600,
-                  ),
-                ),
-              ],
+            child: Text(
+              '추천 관광지를 불러오지 못했어요.',
+              style: TextStyle(
+                color: Color(0xFF69736C),
+              ),
             ),
           );
         }
 
-        // --------------------------------------------------------
-        // 웹
-        // --------------------------------------------------------
-
-        if (!isMobile) {
-          return SizedBox(
-            height: 390,
+        return SizedBox(
+          height: 290,
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.trackpad,
+              },
+            ),
             child: ListView.separated(
-              scrollDirection:
-                  Axis.horizontal,
+              scrollDirection: Axis.horizontal,
               itemCount: spots.length,
-              separatorBuilder:
-                  (_, __) =>
-                      const SizedBox(
-                width: 18,
-              ),
-              itemBuilder:
-                  (context, index) {
+              separatorBuilder: (_, __) =>
+                  const SizedBox(width: 20),
+              itemBuilder: (context, index) {
                 return _buildSpotCard(
                   spots[index],
+                  isDesktop,
                 );
               },
             ),
-          );
-        }
-
-        // --------------------------------------------------------
-        // 모바일
-        // --------------------------------------------------------
-
-        return Column(
-          children:
-              spots.map(
-            (spot) {
-              return Padding(
-                padding:
-                    const EdgeInsets.only(
-                  bottom: 16,
-                ),
-                child:
-                    _buildMobileSpotCard(
-                  spot,
-                ),
-              );
-            },
-          ).toList(),
+          ),
         );
       },
     );
   }
 
   // ============================================================
-  // 모바일 관광지 카드
-  // ============================================================
-
-  Widget _buildMobileSpotCard(
-    TourismSpot spot,
-  ) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(20),
-        border: Border.all(
-          color: Colors.black
-              .withValues(alpha: 0.05),
-        ),
-      ),
-      clipBehavior:
-          Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            height: 210,
-            child: TourismImage(
-              contentId:
-                  spot.contentId,
-              width:
-                  double.infinity,
-              height: 210,
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          Padding(
-            padding:
-                const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                Text(
-                  spot.title,
-                  style:
-                      const TextStyle(
-                    fontSize: 18,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: textColor,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 8,
-                ),
-
-                Text(
-                  recommendedRegion,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color:
-                        Colors.grey.shade600,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 14,
-                ),
-
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
-                  ),
-                  decoration:
-                      BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius:
-                        BorderRadius.circular(
-                      20,
-                    ),
-                  ),
-                  child: const Text(
-                    'SNOB 추천 지역',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight:
-                          FontWeight.w700,
-                      color: snobGreen,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 하단 액션 영역
-  // ============================================================
-
-  Widget _buildBottomActions(
-    BuildContext context,
-    bool isMobile,
-  ) {
-    return Column(
-      children: [
-        // --------------------------------------------------------
-        // 여행 계획하기
-        // --------------------------------------------------------
-
-        SizedBox(
-          width: double.infinity,
-          height: 60,
-          child: ElevatedButton(
-            onPressed:
-                recommendedRegion
-                        .trim()
-                        .isEmpty
-                    ? null
-                    : () {
-                        _goToCourseRecommendation(
-                          context,
-                        );
-                      },
-            style:
-                ElevatedButton.styleFrom(
-              backgroundColor:
-                  snobGreen,
-              foregroundColor:
-                  Colors.white,
-              elevation: 0,
-              shape:
-                  RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(
-                  16,
-                ),
-              ),
-            ),
-            child: const Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.center,
-              children: [
-                Text(
-                  '이 지역으로 여행 계획하기',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight:
-                        FontWeight.w800,
-                  ),
-                ),
-                SizedBox(width: 10),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // --------------------------------------------------------
-        // 다시 하기
-        // --------------------------------------------------------
-
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: OutlinedButton(
-            onPressed: () {
-              _restartTest(context);
-            },
-            style:
-                OutlinedButton.styleFrom(
-              foregroundColor:
-                  textColor,
-              side: BorderSide(
-                color: Colors.grey.shade300,
-              ),
-              shape:
-                  RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(
-                  16,
-                ),
-              ),
-            ),
-            child: const Text(
-              '여행 성향 다시 테스트하기',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight:
-                    FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // 화면
+  // 전체 반응형 화면
   // ============================================================
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (
-        didPop,
-        result,
-      ) {
-        if (didPop) {
-          return;
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _goHome(context);
         }
-
-        _goHome(context);
       },
       child: Scaffold(
-        backgroundColor:
-            backgroundColor,
+        backgroundColor: backgroundColor,
         body: SafeArea(
           child: Column(
             children: [
-              // ==================================================
-              // 헤더
-              // ==================================================
-
               _buildHeader(context),
-
-              // ==================================================
-              // 본문
-              // ==================================================
 
               Expanded(
                 child: LayoutBuilder(
-                  builder: (
-                    context,
-                    constraints,
-                  ) {
-                    final isMobile =
-                        constraints.maxWidth <
-                            700;
+                  builder: (context, constraints) {
+                    final bool isDesktop =
+                        constraints.maxWidth >= 900;
 
                     return SingleChildScrollView(
-                      padding:
-                          EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal:
-                            isMobile
-                                ? 18
-                                : 32,
+                            isDesktop ? 32 : 20,
                         vertical:
-                            isMobile
-                                ? 28
-                                : 54,
+                            isDesktop ? 48 : 28,
                       ),
                       child: Center(
                         child: ConstrainedBox(
@@ -1229,97 +657,82 @@ class ResultScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment:
                                 CrossAxisAlignment
-                                    .start,
+                                    .stretch,
                             children: [
-                              // ==================================
-                              // 1. 여행 성향
-                              // ==================================
+                              if (isDesktop)
+                                Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment
+                                          .center,
+                                  children: [
+                                    Expanded(
+                                      child:
+                                          _buildResultInfo(
+                                        context,
+                                        true,
+                                      ),
+                                    ),
 
-                              _buildPersonalitySection(
-                                isMobile,
-                              ),
+                                    const SizedBox(
+                                      width: 64,
+                                    ),
 
-                              SizedBox(
-                                height:
-                                    isMobile
-                                        ? 28
-                                        : 42,
-                              ),
+                                    Expanded(
+                                      child:
+                                          _buildRegionImage(
+                                        true,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else ...[
+                                _buildResultInfo(
+                                  context,
+                                  false,
+                                ),
 
-                              // ==================================
-                              // 2. 추천 지역
-                              // ==================================
+                                const SizedBox(
+                                  height: 28,
+                                ),
 
-                              _buildRecommendedRegion(
-                                isMobile,
-                              ),
+                                _buildRegionImage(
+                                  false,
+                                ),
+                              ],
 
-                              SizedBox(
-                                height:
-                                    isMobile
-                                        ? 38
-                                        : 54,
-                              ),
+                              const SizedBox(height: 48),
 
-                              // ==================================
-                              // 3. 추천 관광지
-                              // ==================================
+                              const Divider(),
+
+                              const SizedBox(height: 32),
 
                               Text(
                                 '추천 관광지',
                                 style: TextStyle(
                                   fontSize:
-                                      isMobile
-                                          ? 26
-                                          : 32,
+                                      isDesktop ? 28 : 24,
                                   fontWeight:
                                       FontWeight.w800,
-                                  color:
-                                      textColor,
+                                  color: textColor,
                                 ),
                               ),
 
-                              const SizedBox(
-                                height: 8,
-                              ),
+                              const SizedBox(height: 8),
 
-                              Text(
-                                '추천 지역에서 만나볼 수 있는 '
-                                '관광지를 확인해보세요.',
+                              const Text(
+                                '추천 지역에서 만나볼 수 있는 관광지를 확인해 보세요.',
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors
-                                      .grey
-                                      .shade600,
+                                  fontSize: 15,
+                                  color: Color(
+                                    0xFF69736C,
+                                  ),
                                 ),
                               ),
 
-                              const SizedBox(
-                                height: 22,
-                              ),
+                              const SizedBox(height: 24),
 
                               _buildRecommendedSpots(
-                                isMobile,
-                              ),
-
-                              SizedBox(
-                                height:
-                                    isMobile
-                                        ? 34
-                                        : 52,
-                              ),
-
-                              // ==================================
-                              // 4. 여행 계획
-                              // ==================================
-
-                              _buildBottomActions(
-                                context,
-                                isMobile,
-                              ),
-
-                              const SizedBox(
-                                height: 20,
+                                isDesktop,
                               ),
                             ],
                           ),
