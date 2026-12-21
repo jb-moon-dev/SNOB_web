@@ -1030,79 +1030,39 @@ class _ItineraryScreenState
     final selected =
         selectedDayIndex == index;
 
-    return GestureDetector(
-      onTap: () async {
-        setState(() {
-          selectedDayIndex = index;
-        });
+    return Padding(
+      padding: const EdgeInsets.only(
+        bottom: 10,
+      ),
+      child: OutlinedButton(
+        onPressed: () async {
+          setState(() {
+            selectedDayIndex = index;
+          });
 
-        await _updateTravelTimes(
-          showMessage: false,
-        );
-      },
-      child: AnimatedContainer(
-        duration: const Duration(
-          milliseconds: 200,
-        ),
-        margin: const EdgeInsets.only(
-          bottom: 12,
-        ),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context)
-                  .colorScheme
-                  .primary
+          await _updateTravelTimes(
+            showMessage: false,
+          );
+        },
+        style: OutlinedButton.styleFrom(
+          backgroundColor: selected
+              ? const Color(0xFFE7EFE9)
               : Colors.white,
-          borderRadius:
-              BorderRadius.circular(18),
-          border: Border.all(
+          foregroundColor:
+              const Color(0xFF1F4A3A),
+          padding: const EdgeInsets.all(16),
+          side: BorderSide(
             color: selected
-                ? Theme.of(context)
-                    .colorScheme
-                    .primary
-                : Colors.grey.shade200,
+                ? const Color(0xFF1F4A3A)
+                : const Color(0xFFE3EAE5),
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withOpacity(0.15),
-                    blurRadius: 18,
-                    offset:
-                        const Offset(0, 8),
-                  ),
-                ]
-              : null,
+          shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.circular(8),
+          ),
         ),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected
-                    ? Colors.white
-                        .withOpacity(0.16)
-                    : Colors.grey.shade100,
-                borderRadius:
-                    BorderRadius.circular(14),
-              ),
-              child: Text(
-                '${day.day}',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: selected
-                      ? Colors.white
-                      : Colors.black,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment:
@@ -1110,36 +1070,29 @@ class _ItineraryScreenState
                 children: [
                   Text(
                     'DAY ${day.day}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: selected
-                          ? Colors.white
-                              .withOpacity(0.75)
-                          : Colors.grey.shade500,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight:
+                          FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
+
+                  const SizedBox(height: 6),
+
                   Text(
                     '${day.spots.length}곳의 여행지',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: selected
-                          ? Colors.white
-                          : Colors.black,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF69736C),
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(
-              selected
-                  ? Icons.chevron_right
-                  : Icons.chevron_right,
-              color: selected
-                  ? Colors.white
-                  : Colors.grey.shade400,
+
+            const Icon(
+              Icons.chevron_right,
+              size: 20,
             ),
           ],
         ),
@@ -1294,380 +1247,242 @@ class _ItineraryScreenState
     int index,
   ) {
     final start = spot.startMinute;
-    final isCompact =
-        MediaQuery.of(context).size.width < 600;
 
     final finish = start == null
         ? null
         : start + spot.durationMinutes;
 
-    return Dismissible(
-      key: ValueKey(
-        '${currentDay.day}_'
-        '${spot.kakaoPlaceId ?? spot.name}_'
-        '$index',
-      ),
-      direction:
-          DismissDirection.endToStart,
-      background: Container(
-        margin:
-            const EdgeInsets.only(bottom: 12),
-        alignment:
-            Alignment.centerRight,
-        padding:
-            const EdgeInsets.only(right: 24),
-        decoration: BoxDecoration(
-          color: Colors.red.shade100,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide =
+            constraints.maxWidth >= 540;
+
+        final Widget image = ClipRRect(
           borderRadius:
-              BorderRadius.circular(20),
-        ),
-        child: const Icon(
-          Icons.delete_outline,
-          color: Colors.red,
-        ),
-      ),
-      onDismissed: (_) {
-        _removeSpot(spot);
-      },
-      child: Container(
-        margin:
-            const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius:
-              BorderRadius.circular(22),
-          border: Border.all(
-            color: Colors.grey.shade200,
+              BorderRadius.circular(8),
+          child: SizedBox(
+            width: isWide
+                ? 145
+                : double.infinity,
+            height: 150,
+            child: _buildSpotImage(spot),
           ),
-          boxShadow: [
-            BoxShadow(
-              color:
-                  Colors.black.withOpacity(0.025),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              // --------------------------------------------------
-              // 순서
-              // --------------------------------------------------
+        );
 
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withOpacity(0.10),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+        final Widget info = Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    '${index + 1}. ${spot.name}',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      height: 1.4,
+                      fontWeight:
+                          FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
 
-              const SizedBox(width: 14),
-
-              // --------------------------------------------------
-              // 이미지
-              // --------------------------------------------------
-
-              if (!isCompact) ...[
-                ClipRRect(
-                  borderRadius:
-                      BorderRadius.circular(16),
-                  child: SizedBox(
-                    width: 145,
-                    height: 150,
-                    child: _buildSpotImage(spot),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Icon(
+                      Icons.drag_handle,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 18),
+
+                PopupMenuButton<String>(
+                  icon: const Icon(
+                    Icons.more_horiz,
+                  ),
+                  onSelected: (value) {
+                    if (value == 'duration') {
+                      _changeDuration(spot);
+                    }
+
+                    if (value == 'travel') {
+                      _changeTravelTime(spot);
+                    }
+
+                    if (value == 'route') {
+                      _updateTravelTimes();
+                    }
+
+                    if (value == 'delete') {
+                      _removeSpot(spot);
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'duration',
+                      child: Text('체류시간 변경'),
+                    ),
+                    PopupMenuItem(
+                      value: 'travel',
+                      child: Text('이동시간 직접 변경'),
+                    ),
+                    PopupMenuItem(
+                      value: 'route',
+                      child: Text('실제 경로로 다시 계산'),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text('삭제'),
+                    ),
+                  ],
+                ),
               ],
+            ),
 
-              // --------------------------------------------------
-              // 정보
-              // --------------------------------------------------
-
-              Expanded(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    vertical: 3,
-                  ),
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      if (isCompact) ...[
-                        ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(16),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 150,
-                            child: _buildSpotImage(spot),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      Row(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              spot.name,
-                              style:
-                                  const TextStyle(
-                                fontSize: 18,
-                                fontWeight:
-                                    FontWeight.bold,
-                              ),
-                            ),
-                          ),
-
-                          ReorderableDragStartListener(
-                            index: index,
-                            child: Icon(
-                              Icons.drag_handle,
-                              color: Colors
-                                  .grey.shade400,
-                            ),
-                          ),
-
-                          PopupMenuButton<String>(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              Icons.more_horiz,
-                              color: Colors
-                                  .grey.shade600,
-                            ),
-                            onSelected:
-                                (value) {
-                              if (value ==
-                                  'duration') {
-                                _changeDuration(
-                                  spot,
-                                );
-                              }
-
-                              if (value ==
-                                  'travel') {
-                                _changeTravelTime(
-                                  spot,
-                                );
-                              }
-
-                              if (value ==
-                                  'route') {
-                                _updateTravelTimes();
-                              }
-
-                              if (value ==
-                                  'delete') {
-                                _removeSpot(
-                                  spot,
-                                );
-                              }
-                            },
-                            itemBuilder:
-                                (_) =>
-                                    const [
-                              PopupMenuItem(
-                                value:
-                                    'duration',
-                                child: Text(
-                                  '체류시간 변경',
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value:
-                                    'travel',
-                                child: Text(
-                                  '이동시간 직접 변경',
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value:
-                                    'route',
-                                child: Text(
-                                  '실제 경로로 다시 계산',
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value:
-                                    'delete',
-                                child: Text(
-                                  '삭제',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      if (spot.category != null) ...[
-                        const SizedBox(height: 5),
-                        Text(
-                          spot.category!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-
-                      if (spot.address != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          spot.address!,
-                          maxLines: 2,
-                          overflow:
-                              TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey.shade500,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 15),
-
-                      // 시간
-                      Container(
-                        padding:
-                            const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 11,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(
-                            0xFFF7F8F6,
-                          ),
-                          borderRadius:
-                              BorderRadius.circular(
-                            13,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons
-                                  .schedule_outlined,
-                              size: 17,
-                              color: Theme.of(
-                                context,
-                              )
-                                  .colorScheme
-                                  .primary,
-                            ),
-                            const SizedBox(width: 7),
-                            Text(
-                              start == null
-                                  ? '시간 미정'
-                                  : '${_formatMinute(start)}'
-                                    ' → '
-                                    '${_formatMinute(finish)}',
-                              style:
-                                  const TextStyle(
-                                fontSize: 12,
-                                fontWeight:
-                                    FontWeight.w700,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              _durationText(
-                                spot.durationMinutes,
-                              ),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors
-                                    .grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      Wrap(
-                        spacing: 7,
-                        runSpacing: 7,
-                        children: [
-                          _InfoChip(
-                            icon:
-                                Icons.schedule,
-                            text:
-                                '체류 ${_durationText(spot.durationMinutes)}',
-                          ),
-                          if (index > 0)
-                            _InfoChip(
-                              icon: Icons
-                                  .directions_walk_outlined,
-                              text:
-                                  '이동 ${_durationText(spot.travelMinutesFromPrevious)}',
-                            ),
-                          if (spot.snobScore != null)
-                            _InfoChip(
-                              icon:
-                                  Icons.eco_outlined,
-                              text:
-                                  'SNOB ${spot.snobScore!.toStringAsFixed(0)}',
-                            ),
-                        ],
-                      ),
-
-                      if (spot.congestion != null) ...[
-                        const SizedBox(height: 9),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons
-                                  .people_outline,
-                              size: 14,
-                              color: Colors
-                                  .grey.shade600,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              '평균 혼잡도 '
-                              '${spot.congestion!.toStringAsFixed(1)}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors
-                                    .grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
+            if (spot.category != null) ...[
+              const SizedBox(height: 5),
+              Text(
+                spot.category!,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF69736C),
                 ),
               ),
             ],
+
+            if (spot.address != null) ...[
+              const SizedBox(height: 5),
+              Text(
+                spot.address!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF69736C),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 14),
+
+            Text(
+              start == null
+                  ? '시간 미정'
+                  : '${_formatMinute(start)}'
+                    ' → '
+                    '${_formatMinute(finish)}',
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1F4A3A),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _InfoChip(
+                  icon: Icons.schedule,
+                  text:
+                      '체류 ${_durationText(spot.durationMinutes)}',
+                ),
+
+                if (index > 0)
+                  _InfoChip(
+                    icon:
+                        Icons.directions_walk_outlined,
+                    text:
+                        '이동 ${_durationText(spot.travelMinutesFromPrevious)}',
+                  ),
+
+                if (spot.snobScore != null)
+                  _InfoChip(
+                    icon: Icons.eco_outlined,
+                    text:
+                        'SNOB ${spot.snobScore!.toStringAsFixed(0)}',
+                  ),
+              ],
+            ),
+
+            if (spot.congestion != null) ...[
+              const SizedBox(height: 10),
+
+              Text(
+                '평균 혼잡도 '
+                '${spot.congestion!.toStringAsFixed(1)}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF69736C),
+                ),
+              ),
+            ],
+          ],
+        );
+
+        return Dismissible(
+          key: ValueKey(
+            '${currentDay.day}_'
+            '${spot.kakaoPlaceId ?? spot.name}_'
+            '$index',
           ),
-        ),
-      ),
+          direction: DismissDirection.endToStart,
+          onDismissed: (_) {
+            _removeSpot(spot);
+          },
+          background: Container(
+            color: Colors.red.shade50,
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(
+              right: 24,
+            ),
+            child: const Icon(
+              Icons.delete_outline,
+              color: Colors.red,
+            ),
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              vertical: 20,
+            ),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: Color(0xFFE3EAE5),
+                ),
+              ),
+            ),
+            child: isWide
+                ? Row(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      image,
+
+                      const SizedBox(width: 20),
+
+                      Expanded(child: info),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      image,
+
+                      const SizedBox(height: 16),
+
+                      info,
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 
@@ -1900,73 +1715,21 @@ class _ItineraryScreenState
 
   Widget _buildCompleteCard() {
     return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: 20,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withOpacity(0.09),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.flag_outlined,
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary,
-            ),
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '여행 준비가 끝났나요?',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '여행을 마친 후 완료 버튼을 눌러 기록을 남길 수 있어요.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 15),
-          FilledButton.icon(
-            onPressed: null,
-            icon: Icon(
-              Icons.check_circle_outline,
-            ),
-            label: Text(
-              '여행 완료',
-            ),
-          ),
-        ],
+      child: const Text(
+        '여행을 마친 후 홈 화면의 진행 중인 여행에서 '
+        '여행 완료를 눌러 기록을 남길 수 있어요.',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.6,
+          color: Color(0xFF69736C),
+        ),
       ),
     );
   }
-
   // ============================================================
   // Desktop
   // ============================================================
@@ -2370,7 +2133,7 @@ class _ItineraryScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor:
-          const Color(0xFFF6F7F5),
+          const Color(0xFFFAFAF8),
        appBar: PreferredSize(
         preferredSize: const Size.fromHeight(72),
         child: SafeArea(
