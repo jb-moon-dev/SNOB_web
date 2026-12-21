@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../models/travel_plan.dart';
 import '../../services/saved_place_storage.dart';
+import '../../widgets/snob_logo.dart';
+import '../../widgets/bottom_navigation.dart';
 
 class SavedPlacesScreen extends StatefulWidget {
   const SavedPlacesScreen({
@@ -86,20 +88,34 @@ class _SavedPlacesScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAFAF8),
 
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleSpacing: 20,
-
-        title: const Text(
-          '저장한 장소',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(72),
+        child: SafeArea(
+          bottom: false,
+          child: SnobWebHeader(
+            onHome: () {
+              Navigator.of(context)
+                  .pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const BottomNavigation(),
+                ),
+                (route) => false,
+              );
+            },
+            actions: [
+              IconButton(
+                tooltip: '뒤로 가기',
+                onPressed: () {
+                  Navigator.maybePop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -108,44 +124,53 @@ class _SavedPlacesScreenState
           ? const Center(
               child: CircularProgressIndicator(),
             )
-          : places.isEmpty
-              ? _buildEmpty()
-              : RefreshIndicator(
+          : Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(
+                  maxWidth: 1000,
+                ),
+                child: RefreshIndicator(
                   onRefresh: _loadPlaces,
-
-                  child: ListView.separated(
+                  child: ListView(
                     physics:
                         const AlwaysScrollableScrollPhysics(),
-
                     padding:
-                        const EdgeInsets.fromLTRB(
-                      20,
-                      12,
-                      20,
-                      40,
-                    ),
+                        const EdgeInsets.all(28),
+                    children: [
+                      const Text(
+                        '저장한 여행지',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight:
+                              FontWeight.w800,
+                        ),
+                      ),
 
-                    itemCount: places.length,
+                      const SizedBox(height: 10),
 
-                    separatorBuilder:
-                        (_, __) => Divider(
-                      height: 1,
-                      thickness: 0.7,
-                      color: Colors.grey.shade100,
-                      indent: 58,
-                    ),
+                      Text(
+                        '${places.length}곳의 저장한 여행지',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF69736C),
+                        ),
+                      ),
 
-                    itemBuilder:
-                        (context, index) {
-                      final place =
-                          places[index];
+                      const SizedBox(height: 24),
 
-                      return _buildPlaceItem(
-                        place,
-                      );
-                    },
+                      if (places.isEmpty)
+                        _buildEmpty()
+                      else
+                        for (final place in places) ...[
+                          _buildPlaceItem(place),
+                          const Divider(height: 1),
+                        ],
+                    ],
                   ),
                 ),
+              ),
+            ),
     );
   }
 
@@ -156,133 +181,49 @@ class _SavedPlacesScreenState
   Widget _buildPlaceItem(
     TravelSpot place,
   ) {
-    return InkWell(
-      borderRadius:
-          BorderRadius.circular(16),
+    final details = <String>[
+      if (place.category != null &&
+          place.category!.trim().isNotEmpty)
+        place.category!,
 
-      onTap: () {
-        // 추후 장소 상세 화면 연결
-      },
+      if (place.address != null &&
+          place.address!.trim().isNotEmpty)
+        place.address!,
+    ];
 
-      child: Padding(
-        padding:
-            const EdgeInsets.symmetric(
-          vertical: 13,
-          horizontal: 2,
+    return ListTile(
+      contentPadding:
+          const EdgeInsets.symmetric(
+        vertical: 14,
+      ),
+      leading: const Icon(
+        Icons.location_on_outlined,
+        color: Color(0xFF1F4A3A),
+        size: 26,
+      ),
+      title: Text(
+        place.name,
+        style: const TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
         ),
-
-        child: Row(
-          children: [
-            // --------------------------------------------------
-            // 장소 아이콘
-            // --------------------------------------------------
-
-            Container(
-              width: 48,
-              height: 48,
-
-              decoration:
-                  BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius:
-                    BorderRadius.circular(14),
-              ),
-
-              child: Icon(
-                Icons.place_outlined,
-                size: 23,
-                color: Colors.grey.shade700,
+      ),
+      subtitle: details.isEmpty
+          ? null
+          : Text(
+              details.join('\n'),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.6,
+                color: Color(0xFF69736C),
               ),
             ),
-
-            const SizedBox(width: 13),
-
-            // --------------------------------------------------
-            // 장소 정보
-            // --------------------------------------------------
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-
-                children: [
-                  Text(
-                    place.name,
-                    maxLines: 1,
-                    overflow:
-                        TextOverflow.ellipsis,
-
-                    style:
-                        const TextStyle(
-                      fontSize: 15,
-                      fontWeight:
-                          FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-
-                  if (place.category != null &&
-                      place.category!
-                          .trim()
-                          .isNotEmpty) ...[
-                    const SizedBox(height: 4),
-
-                    Text(
-                      place.category!,
-                      maxLines: 1,
-                      overflow:
-                          TextOverflow.ellipsis,
-
-                      style: TextStyle(
-                        fontSize: 12,
-                        color:
-                            Colors.grey.shade500,
-                      ),
-                    ),
-                  ],
-
-                  if (place.address != null &&
-                      place.address!
-                          .trim()
-                          .isNotEmpty) ...[
-                    const SizedBox(height: 3),
-
-                    Text(
-                      place.address!,
-                      maxLines: 1,
-                      overflow:
-                          TextOverflow.ellipsis,
-
-                      style: TextStyle(
-                        fontSize: 12,
-                        color:
-                            Colors.grey.shade500,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            // --------------------------------------------------
-            // 저장 해제
-            // --------------------------------------------------
-
-            IconButton(
-              tooltip: '저장 해제',
-
-              onPressed: () =>
-                  _removePlace(place),
-
-              icon: const Icon(
-                Icons.favorite_rounded,
-                color: Colors.red,
-              ),
-            ),
-          ],
+      trailing: IconButton(
+        tooltip: '저장 해제',
+        onPressed: () => _removePlace(place),
+        icon: const Icon(
+          Icons.favorite,
+          color: Color(0xFF1F4A3A),
         ),
       ),
     );
