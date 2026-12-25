@@ -10,6 +10,117 @@ class TourismApiService {
   static const String baseUrl =
       "https://apis.data.go.kr/B551011/KorService2";
 
+    // ============================================================
+  // 동일 API 요청 캐싱 및 중복 호출 방지
+  // ============================================================
+
+  static const Duration _cacheDuration =
+      Duration(minutes: 30);
+
+  static final Map<
+    String,
+    ({
+      http.Response response,
+      DateTime expiresAt,
+    })
+  > _responseCache = {};
+
+  static final Map<String, Future<http.Response>>
+      _pendingRequests = {};
+
+  // 정상적인 API 응답만 캐싱
+  static bool _canCache(http.Response response) {
+    if (response.statusCode != 200) {
+      return false;
+    }
+
+    try {
+      final data = json.decode(response.body);
+
+      if (data is! Map) return false;
+
+      final result = data['response'];
+
+      if (result is! Map) return false;
+
+      final header = result['header'];
+
+      if (header is! Map) return false;
+
+      final code =
+          header['resultCode'].toString();
+
+      return code == '0000' || code == '00';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<http.Response> _getCached(
+    Uri url,
+  ) async {
+
+    // 전체 URL 및 요청 파라미터를 기준으로 구분
+    final String cacheKey = url.toString();
+
+    // 기존 응답 확인
+    final cached = _responseCache[cacheKey];
+
+    if (cached != null) {
+      if (DateTime.now().isBefore(
+        cached.expiresAt,
+      )) {
+        print('CACHE HIT: ${url.path}');
+
+        return cached.response;
+      }
+
+      _responseCache.remove(cacheKey);
+    }
+
+    // 동일한 요청이 실행 중인지 확인
+    final pending =
+        _pendingRequests[cacheKey];
+
+    if (pending != null) {
+      print('DUPLICATE REQUEST: ${url.path}');
+
+      return pending;
+    }
+
+    // 새로운 API 요청
+    print('API REQUEST: ${url.path}');
+
+    final request = http.get(url);
+
+    _pendingRequests[cacheKey] = request;
+
+    try {
+      final response = await request;
+
+      if (_canCache(response)) {
+
+        // 캐시 최대 저장 개수 제한
+        if (_responseCache.length >= 512) {
+          _responseCache.remove(
+            _responseCache.keys.first,
+          );
+        }
+
+        _responseCache[cacheKey] = (
+          response: response,
+          expiresAt: DateTime.now().add(
+            _cacheDuration,
+          ),
+        );
+      }
+
+      return response;
+    } finally {
+      _pendingRequests.remove(cacheKey);
+    }
+  }
+
   // ============================================================
   // API 응답 item 추출
   // ============================================================
@@ -78,7 +189,7 @@ class TourismApiService {
     try {
       print("시도 코드 조회 중...");
 
-      final response = await http.get(url);
+      final response = await _getCached(url);
 
       if (response.statusCode != 200) {
         print(
@@ -143,7 +254,7 @@ class TourismApiService {
         "  시군구 코드 조회 : $regionCode",
       );
 
-      final response = await http.get(url);
+      final response = await _getCached(url);
 
       if (response.statusCode != 200) {
         print(
@@ -221,7 +332,7 @@ class TourismApiService {
           "(page $pageNo)",
         );
 
-        final response = await http.get(url);
+        final response = await _getCached(url);
 
         if (response.statusCode != 200) {
           print(
@@ -390,7 +501,7 @@ class TourismApiService {
       );
 
       final response =
-          await http.get(url);
+          await _getCached(url);
 
       if (response.statusCode != 200) {
         print(
