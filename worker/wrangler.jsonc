@@ -1,0 +1,6 @@
+{
+  "name": "snob-api",
+  "main": "index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true
+}
