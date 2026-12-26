@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class CongestionService {
   static const String baseUrl =
-      'https://apis.data.go.kr/B551011/TatsCnctrRateService';
+    'https://snob-api.snob-79a.workers.dev/B551011/TatsCnctrRateService';
 
   static const String serviceKey = '22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5';
 
@@ -56,7 +56,6 @@ class CongestionService {
       // ==========================================================
 
       final queryParameters = <String, String>{
-        'serviceKey': serviceKey,
         'pageNo': pageNo.toString(),
         'numOfRows': numOfRows.toString(),
         'MobileOS': 'ETC',
