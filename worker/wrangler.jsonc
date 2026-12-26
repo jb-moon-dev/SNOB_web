@@ -2,5 +2,15 @@
   "name": "snob-api",
   "main": "index.js",
   "compatibility_date": "2026-12-25",
-  "workers_dev": true
+  "workers_dev": true,
+  "ratelimits": [
+    {
+      "name": "SNOB_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ]
 }
