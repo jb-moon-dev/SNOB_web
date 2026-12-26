@@ -149,6 +149,21 @@ export default {
       return response;
     }
 
+    // 과도한 API 호출 제한
+    const clientIp =
+      request.headers.get("CF-Connecting-IP") ??
+      "unknown";
+
+    const { success } =
+      await env.SNOB_RATE_LIMITER.limit({
+        key: clientIp
+      });
+
+    if (!success) {
+      return json({
+        error: "Too many requests"
+      }, 429);
+    }
 
     // 한국관광공사 API 연결
     const apiUrl = new URL(
