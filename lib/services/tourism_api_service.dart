@@ -7,9 +7,8 @@ class TourismApiService {
   static const String serviceKey =
       "22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5";
 
-  static const String baseUrl =
-      "https://apis.data.go.kr/B551011/KorService2";
-
+static const String baseUrl =
+    "https://snob-api.snob-79a.workers.dev/B551011/KorService2";
     // ============================================================
   // 동일 API 요청 캐싱 및 중복 호출 방지
   // ============================================================
@@ -178,7 +177,6 @@ class TourismApiService {
 
     final Uri url = Uri.parse(
       "$baseUrl/ldongCode2"
-      "?serviceKey=$serviceKey"
       "&MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
@@ -240,7 +238,6 @@ class TourismApiService {
 
     final Uri url = Uri.parse(
       "$baseUrl/ldongCode2"
-      "?serviceKey=$serviceKey"
       "&MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
@@ -314,7 +311,6 @@ class TourismApiService {
     while (true) {
       final Uri url = Uri.parse(
         "$baseUrl/areaBasedList2"
-        "?serviceKey=$serviceKey"
         "&MobileOS=AND"
         "&MobileApp=SNOB"
         "&_type=json"
@@ -484,7 +480,6 @@ class TourismApiService {
 
     final Uri url = Uri.parse(
       "$baseUrl/detailImage2"
-      "?serviceKey=$serviceKey"
       "&MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
