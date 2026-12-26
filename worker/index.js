@@ -212,17 +212,34 @@ if (!apiResponse.ok) {
       const body = await apiResponse.text();
       const data = JSON.parse(body);
 
-      const resultCode = String(
-        data?.response?.header?.resultCode ?? ""
-      );
+const errorHeader =
+  data?.OpenAPI_ServiceResponse?.cmmMsgHeader;
 
-      // 정상 응답만 저장
-      if (!["0000", "00", "0"].includes(resultCode)) {
-        return json({
-          error: "TourAPI returned an error",
-          resultCode
-        }, 502);
-      }
+const resultCode = String(
+  data?.response?.header?.resultCode ??
+  errorHeader?.returnReasonCode ??
+  ""
+);
+
+if (!["0000", "00", "0"].includes(resultCode)) {
+  return json({
+    error: "TourAPI returned an error",
+    resultCode,
+    upstreamStatus: apiResponse.status,
+    responseKeys: Object.keys(data ?? {}),
+    headerKeys: Object.keys(
+      data?.response?.header ?? {}
+    ),
+    hasItems:
+      data?.response?.body?.items != null,
+    errorMessage: String(
+      errorHeader?.errMsg ?? ""
+    ).replaceAll(
+      env.TOUR_API_KEY,
+      "[REDACTED]"
+    )
+  }, 502);
+}
 
       const response = new Response(body, {
         status: 200,
