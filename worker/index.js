@@ -169,12 +169,34 @@ export default {
         redirect: "error"
       });
 
-      if (!apiResponse.ok) {
-        return json({
-          error: "TourAPI request failed",
-          upstreamStatus: apiResponse.status
-        }, 502);
-      }
+if (!apiResponse.ok) {
+
+  const errorBody = await apiResponse.text();
+
+  let errorCode =
+    errorBody.match(
+      /<returnReasonCode>\s*(\d+)\s*<\/returnReasonCode>/
+    )?.[1] ?? null;
+
+  try {
+    const data = JSON.parse(errorBody);
+
+    const code = String(
+      data?.response?.header?.resultCode ?? ""
+    );
+
+    if (/^\d+$/.test(code)) {
+      errorCode = code;
+    }
+  } catch {}
+
+  return json({
+    error: "TourAPI request failed",
+    upstreamStatus: apiResponse.status,
+    errorCode,
+    contentType: apiResponse.headers.get("Content-Type")
+  }, 502);
+}
 
       const body = await apiResponse.text();
       const data = JSON.parse(body);
