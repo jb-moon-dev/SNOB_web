@@ -35234,7 +35234,7 @@ a_B(){var s=0,r=A.x(t.xW),q,p=2,o=[],n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2
 var $async$a_B=A.y(function(a3,a4){if(a3===1){o.push(a4)
 s=p}for(;;)switch(s){case 0:a=t.m0
 a0=A.a([],a)
-a1=A.ey("https://apis.data.go.kr/B551011/KorService2/ldongCode2?serviceKey=22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo=1",0,null)
+a1=A.ey("https://snob-api.snob-79a.workers.dev/B551011/KorService2/ldongCode2&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo=1",0,null)
 p=4
 A.a6("\uc2dc\ub3c4 \ucf54\ub4dc \uc870\ud68c \uc911...")
 s=7
@@ -35278,7 +35278,7 @@ boO(a3){var s=0,r=A.x(t.xW),q,p=2,o=[],n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2
 var $async$Lj=A.y(function(a4,a5){if(a4===1){o.push(a5)
 s=p}for(;;)switch(s){case 0:a=t.m0
 a0=A.a([],a)
-a1=A.ey("https://apis.data.go.kr/B551011/KorService2/ldongCode2?serviceKey=22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo=1&lDongRegnCd="+a3,0,null)
+a1=A.ey("https://snob-api.snob-79a.workers.dev/B551011/KorService2/ldongCode2&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo=1&lDongRegnCd="+a3,0,null)
 p=4
 A.a6("  \uc2dc\uad70\uad6c \ucf54\ub4dc \uc870\ud68c : "+a3)
 s=7
@@ -35323,7 +35323,7 @@ var $async$a_C=A.y(function(b7,b8){if(b7===1){o.push(b8)
 s=p}for(;;)switch(s){case 0:b1=A.a([],t.v4)
 b2=1
 c=t.f,b="    \uad00\uad11\uc9c0 \uc870\ud68c : "+b4+" / "+b5+" (page "
-case 3:n=A.ey("https://apis.data.go.kr/B551011/KorService2/areaBasedList2?serviceKey=22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo="+A.k(b2)+"&contentTypeId=12&lDongRegnCd="+b4+"&lDongSignguCd="+b5,0,null)
+case 3:n=A.ey("https://snob-api.snob-79a.workers.dev/B551011/KorService2/areaBasedList2&MobileOS=AND&MobileApp=SNOB&_type=json&numOfRows=100&pageNo="+A.k(b2)+"&contentTypeId=12&lDongRegnCd="+b4+"&lDongSignguCd="+b5,0,null)
 p=6
 A.br(b+A.k(b2)+")")
 s=9
@@ -35406,7 +35406,7 @@ var $async$aCd=A.y(function(a4,a5){if(a4===1){o.push(a5)
 s=p}for(;;)switch(s){case 0:if(B.d.ac(a3).length===0){A.a6("    \uc774\ubbf8\uc9c0 \uc870\ud68c \uc0dd\ub7b5 : contentId \uc5c6\uc74c")
 q=A.a([],t.s)
 s=1
-break}n=A.ey("https://apis.data.go.kr/B551011/KorService2/detailImage2?serviceKey=22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5&MobileOS=AND&MobileApp=SNOB&_type=json&contentId="+a3+"&imageYN=Y&numOfRows=10&pageNo=1",0,null)
+break}n=A.ey("https://snob-api.snob-79a.workers.dev/B551011/KorService2/detailImage2&MobileOS=AND&MobileApp=SNOB&_type=json&contentId="+a3+"&imageYN=Y&numOfRows=10&pageNo=1",0,null)
 p=4
 A.a6("    \uad00\uad11\uc9c0 \uc774\ubbf8\uc9c0 \uc870\ud68c : "+a3)
 s=7
