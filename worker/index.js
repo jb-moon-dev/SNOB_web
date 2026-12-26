@@ -173,6 +173,17 @@ if (!apiResponse.ok) {
 
   const errorBody = await apiResponse.text();
 
+  console.log(
+  "TourAPI error:",
+  errorBody
+    .replaceAll(env.TOUR_API_KEY, "[REDACTED]")
+    .replaceAll(
+      encodeURIComponent(env.TOUR_API_KEY),
+      "[REDACTED]"
+    )
+    .slice(0, 500)
+  );
+
   let errorCode =
     errorBody.match(
       /<returnReasonCode>\s*(\d+)\s*<\/returnReasonCode>/
