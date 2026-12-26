@@ -218,10 +218,14 @@ const errorHeader =
 const resultCode = String(
   data?.response?.header?.resultCode ??
   errorHeader?.returnReasonCode ??
+  data?.resultCode ??
   ""
 );
 
-if (!["0000", "00", "0"].includes(resultCode)) {
+if (
+  !["0000", "00", "0"].includes(resultCode) ||
+  data?.response?.body == null
+) {
   return json({
     error: "TourAPI returned an error",
     resultCode,
@@ -232,12 +236,14 @@ if (!["0000", "00", "0"].includes(resultCode)) {
     ),
     hasItems:
       data?.response?.body?.items != null,
-    errorMessage: String(
-      errorHeader?.errMsg ?? ""
-    ).replaceAll(
-      env.TOUR_API_KEY,
-      "[REDACTED]"
-    )
+      errorMessage: String(
+        errorHeader?.errMsg ??
+        data?.resultMsg ??
+        ""
+      ).replaceAll(
+        env.TOUR_API_KEY,
+        "[REDACTED]"
+      )
   }, 502);
 }
 
