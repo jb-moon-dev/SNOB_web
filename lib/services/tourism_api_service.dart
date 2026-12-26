@@ -4,8 +4,6 @@ import 'package:http/http.dart' as http;
 import 'package:snob/snob/tourism_spot.dart';
 
 class TourismApiService {
-  static const String serviceKey =
-      "22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5";
 
 static const String baseUrl =
     "https://snob-api.snob-79a.workers.dev/B551011/KorService2";
@@ -177,7 +175,7 @@ static const String baseUrl =
 
     final Uri url = Uri.parse(
       "$baseUrl/ldongCode2"
-      "&MobileOS=AND"
+      "?MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
       "&numOfRows=100"
@@ -238,7 +236,7 @@ static const String baseUrl =
 
     final Uri url = Uri.parse(
       "$baseUrl/ldongCode2"
-      "&MobileOS=AND"
+      "?MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
       "&numOfRows=100"
@@ -311,7 +309,7 @@ static const String baseUrl =
     while (true) {
       final Uri url = Uri.parse(
         "$baseUrl/areaBasedList2"
-        "&MobileOS=AND"
+        "?MobileOS=AND"
         "&MobileApp=SNOB"
         "&_type=json"
         "&numOfRows=100"
@@ -480,7 +478,7 @@ static const String baseUrl =
 
     final Uri url = Uri.parse(
       "$baseUrl/detailImage2"
-      "&MobileOS=AND"
+      "?MobileOS=AND"
       "&MobileApp=SNOB"
       "&_type=json"
       "&contentId=$contentId"
