@@ -120448,9 +120448,9 @@ b2=B.d.ac(b5)
 if(b2.length===0)b2=null
 n=b2
 d=t.f,c=t.j,b="areaCd   : "+b4,a=t.N,a0=t.z,a1=t.a
-case 3:a2=A.av(["serviceKey","22cfa7aa1cefdd4fe98e0e9dad0415b994b125c08a2da84a8757d7ac5aa09af5","pageNo",J.am(b0),"numOfRows",J.am(a7),"MobileOS","ETC","MobileApp","SNOB","areaCd",b4,"_type","json"],a,a)
+case 3:a2=A.av(["pageNo",J.am(b0),"numOfRows",J.am(a7),"MobileOS","ETC","MobileApp","SNOB","areaCd",b4,"_type","json"],a,a)
 if(n!=null)a2.m(0,"signguCd",n)
-m=A.ey("https://apis.data.go.kr/B551011/TatsCnctrRateService/tatsCnctrRatedList",0,null).Iw(0,a2)
+m=A.ey("https://snob-api.snob-79a.workers.dev/B551011/TatsCnctrRateService/tatsCnctrRatedList",0,null).Iw(0,a2)
 p=6
 A.br("")
 A.br(u.C)
