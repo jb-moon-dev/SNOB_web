@@ -987,6 +987,23 @@ class _TravelRecordDetailScreenState
   // 여행 사진 갤러리
   // ============================================================
 
+  Future<void> _setCoverPhoto(int index) async {
+    final photos = widget.record.photoPaths;
+
+    if (index <= 0 || index >= photos.length) {
+      return;
+    }
+
+    setState(() {
+      final selectedPhoto = photos.removeAt(index);
+      photos.insert(0, selectedPhoto);
+    });
+
+    await _saveRecord(
+      showMessage: false,
+    );
+  }
+  
   Widget _buildAlbum() {
     final photos = widget.record.photoPaths;
 
@@ -1016,6 +1033,12 @@ class _TravelRecordDetailScreenState
               ),
               label: const Text('사진 추가'),
             ),
+            
+            if (photos.isNotEmpty)
+              TextButton(
+                onPressed: () => _openAlbum(0),
+                child: const Text('전체 보기'),
+              ),
           ],
         ),
 
@@ -1064,6 +1087,61 @@ class _TravelRecordDetailScreenState
                 separatorBuilder: (_, __) =>
                     const SizedBox(width: 10),
                 itemBuilder: (context, index) {
+                  final isCover = index == 0;
+
+                  return SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        InkWell(
+                          onTap: () =>
+                              _openAlbum(index),
+                          child: ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(6),
+                            child: _buildPhoto(
+                              photos[index],
+                            ),
+                          ),
+                        ),
+
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Material(
+                            color: isCover
+                                ? const Color(0xFF1F4A3A)
+                                : Colors.white,
+                            shape: const CircleBorder(),
+                            child: SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                tooltip: isCover
+                                    ? '현재 대표사진'
+                                    : '대표사진으로 설정',
+                                onPressed: () =>
+                                    _setCoverPhoto(index),
+                                icon: Icon(
+                                  isCover
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  size: 20,
+                                  color: isCover
+                                      ? Colors.white
+                                      : const Color(0xFF1F4A3A),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
                   return InkWell(
                     onTap: () =>
                         _openAlbum(index),
