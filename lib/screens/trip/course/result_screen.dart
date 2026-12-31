@@ -27,10 +27,12 @@ import '../../../widgets/snob_logo.dart';
 
 class CourseResultScreen extends StatefulWidget {
   final String regionName;
+  final TravelPlan? existingPlan;
 
   const CourseResultScreen({
     super.key,
     required this.regionName,
+    this.existingPlan,
   });
 
   @override
@@ -80,56 +82,14 @@ class _CourseResultScreenState
   void initState() {
     super.initState();
 
-    travelPlan = TravelPlan.create(
-      regionName: widget.regionName,
-    );
-
-    _initializeTravelPlan();
+    travelPlan = widget.existingPlan ??
+        TravelPlan.create(
+          regionName: widget.regionName,
+        );
 
     _calculateSnob();
   }
 
-
-  // ============================================================
-  // 저장된 여행 일정 불러오기
-  // ============================================================
-
-  Future<void> _initializeTravelPlan() async {
-    try {
-      final TravelPlan? savedPlan =
-          await TravelPlanStorage.loadTravelPlan();
-
-      if (!mounted) {
-        return;
-      }
-
-      if (savedPlan != null &&
-          _normalizeName(savedPlan.regionName) ==
-              _normalizeName(widget.regionName)) {
-        setState(() {
-          travelPlan = savedPlan;
-        });
-
-        debugPrint(
-          '저장된 여행 일정 불러오기 완료: '
-          '${savedPlan.regionName}',
-        );
-
-        debugPrint(
-          '저장된 관광지 수: '
-          '${savedPlan.totalSpotCount}',
-        );
-      } else {
-        debugPrint(
-          '현재 지역에 해당하는 저장된 일정이 없습니다.',
-        );
-      }
-    } catch (e) {
-      debugPrint(
-        '여행 일정 불러오기 오류: $e',
-      );
-    }
-  }
 
 
   // ============================================================
