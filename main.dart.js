@@ -32837,11 +32837,9 @@ for(;;)switch(s){case 0:if($.ae==null)A.b9_()
 $.ae.toString
 s=2
 return A.q(A.anx("62411923f1777b7b6b056bde95e80685","f5c2a76b9629d32baa7816b9320e1453"),$async$aYG)
-case 2:A.ad("\uce74\uce74\uc624 SDK \ucd08\uae30\ud654 \uc644\ub8cc")
-q=$.abK()
+case 2:q=$.abK()
 q.a="62411923f1777b7b6b056bde95e80685"
 q.c=q.d=q.b=null
-A.ad("\uce74\uce74\uc624\ub9f5 SDK \ucd08\uae30\ud654 \uc644\ub8cc")
 if($.ae==null)A.b9_()
 q=$.ae
 q.toString
