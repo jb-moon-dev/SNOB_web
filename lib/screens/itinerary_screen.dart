@@ -1972,7 +1972,7 @@ class _ItineraryScreenState
               Icons.add_location_alt_outlined,
               size: 18,
             ),
-            label: const Text('장소 추가'),
+            label: const Text('장소 검색'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(
                 horizontal: 10,
@@ -2554,7 +2554,7 @@ class _ItineraryScreenState
                       size: 20,
                     ),
                     label: const Text(
-                      '장소 추가',
+                      '장소 검색',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight:
