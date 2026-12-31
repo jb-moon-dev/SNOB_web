@@ -373,6 +373,20 @@ class _PersonalityTestScreenState
 
             const Spacer(),
 
+            if (currentQuestion > 0)
+              IconButton(
+                onPressed: _isFinishing
+                    ? null
+                    : previousQuestion,
+                icon: const Icon(
+                  Icons.chevron_left_rounded,
+                  size: 18,
+                ),
+                color: const Color(0xFF69736C),
+                tooltip: '이전 질문',
+                visualDensity: VisualDensity.compact,
+              ),
+
             Text(
               '${currentQuestion + 1} / $total',
               style: const TextStyle(
@@ -543,23 +557,6 @@ class _PersonalityTestScreenState
             color: Color(0xFF69736C),
           ),
         ),
-
-        const SizedBox(height: 20),
-
-        if (currentQuestion > 0)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _isFinishing
-                  ? null
-                  : previousQuestion,
-              icon: const Icon(
-                Icons.arrow_back,
-                size: 18,
-              ),
-              label: const Text('이전 질문'),
-            ),
-          ),
       ],
     );
   }
