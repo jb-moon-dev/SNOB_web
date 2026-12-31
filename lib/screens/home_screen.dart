@@ -9,8 +9,11 @@ import '../services/trip_record_storage.dart';
 import '../screens/record_screen.dart';
 
 class HomeScreen extends StatefulWidget {
+  final VoidCallback? onOpenRecords;
+
   const HomeScreen({
     super.key,
+    this.onOpenRecords,
   });
 
   @override
@@ -278,11 +281,17 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   void _openRecordScreen() {
+    if (widget.onOpenRecords != null) {
+      widget.onOpenRecords!();
+      return;
+    }
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            const RecordScreen(),
+        builder: (_) => const RecordScreen(
+          showBackButton: true,
+        ),
       ),
     );
   }
