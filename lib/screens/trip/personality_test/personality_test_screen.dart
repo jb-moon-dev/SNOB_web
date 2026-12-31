@@ -378,13 +378,15 @@ class _PersonalityTestScreenState
                 onPressed: _isFinishing
                     ? null
                     : previousQuestion,
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                  size: 18,
+                icon: const RotatedBox(
+                  quarterTurns: 2,
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 26,
+                    color: snobGreen,
+                  ),
                 ),
-                color: const Color(0xFF69736C),
                 tooltip: '이전 질문',
-                visualDensity: VisualDensity.compact,
               ),
 
             Text(
