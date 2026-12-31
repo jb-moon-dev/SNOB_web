@@ -405,12 +405,11 @@ class _ItineraryScreenState
       MaterialPageRoute(
         builder: (_) => CourseResultScreen(
           regionName: travelPlan.regionName,
-          existingPlan: travelPlan,
         ),
       ),
     );
   }
-  
+
   Future<void> _showPlaceSearch() async {
     final place = await showModalBottomSheet<KakaoPlace>(
       context: context,
@@ -626,20 +625,40 @@ class _ItineraryScreenState
       },
     );
 
-    if (selected == null) {
+    if (selected == null || !mounted) {
       return;
     }
 
-    final index =
-        currentDay.spots.indexOf(spot);
+    // 자동 경로 계산이 진행 중이라면 무효화한다.
+    // 기존 비동기 계산 결과가 수동 설정값을 덮어쓰지 않도록 한다.
+    _routeCalculationToken++;
+
+    // 변경 창이 열려 있는 동안 자동 경로 계산이
+    // 장소 객체를 새로 만들었을 수 있으므로,
+    // 기존 객체의 indexOf가 아닌 장소 정보로 다시 찾는다.
+    final index = currentDay.spots.indexWhere(
+      (currentSpot) {
+        if (spot.kakaoPlaceId != null &&
+            spot.kakaoPlaceId!.isNotEmpty) {
+          return currentSpot.kakaoPlaceId ==
+              spot.kakaoPlaceId;
+        }
+
+        return currentSpot.name == spot.name &&
+            currentSpot.latitude == spot.latitude &&
+            currentSpot.longitude == spot.longitude;
+      },
+    );
 
     if (index == -1) {
       return;
     }
 
     setState(() {
+      _recalculatingRoutes = false;
+
       currentDay.spots[index] =
-          spot.copyWith(
+          currentDay.spots[index].copyWith(
         travelMinutesFromPrevious:
             selected,
       );
@@ -1525,7 +1544,7 @@ class _ItineraryScreenState
             0,
             4,
             0,
-            0,
+            160,
           ),
           buildDefaultDragHandles: false,
           itemCount: currentDay.spots.length,
@@ -1664,95 +1683,86 @@ class _ItineraryScreenState
   // 웹 헤더
   // ============================================================
 
-
   Widget _buildWebHeader() {
-    return Column(
+    return Row(
       crossAxisAlignment:
-          CrossAxisAlignment.start,
+          CrossAxisAlignment.center,
       children: [
-        Text(
-          'TRAVEL PLANNER',
-          style: TextStyle(
-            fontSize: 11,
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context)
-                .colorScheme
-                .primary,
-          ),
-        ),
-
-        const SizedBox(height: 7),
-
-        Text(
-          '${travelPlan.regionName} 여행',
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1,
-          ),
-        ),
-
-        const SizedBox(height: 7),
-
-        Text(
-          '여행 날짜별 일정을 한눈에 확인하고 '
-          '원하는 순서로 자유롭게 수정해보세요.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade600,
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        Align(
-          alignment: Alignment.centerRight,
-          child: Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.end,
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: 44,
-                child: OutlinedButton.icon(
-                  onPressed:
-                      _showRecommendedPlaces,
-                  icon: const Icon(
-                    Icons.explore_outlined,
-                    size: 18,
-                  ),
-                  label: const Text(
-                    '추천 관광지 다시 보기',
-                  ),
+              Text(
+                'TRAVEL PLANNER',
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 1.6,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary,
                 ),
               ),
-
-              SizedBox(
-                height: 44,
-                child: OutlinedButton.icon(
-                  onPressed: _updateTravelTimes,
-                  icon: const Icon(
-                    Icons.route_outlined,
-                    size: 18,
-                  ),
-                  label: const Text(
-                    '이동시간 다시 계산',
-                  ),
+              const SizedBox(height: 7),
+              Text(
+                '${travelPlan.regionName} 여행',
+                style: const TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1,
                 ),
               ),
+              const SizedBox(height: 7),
+              Text(
+                '여행 날짜별 일정을 한눈에 확인하고 '
+                '원하는 순서로 자유롭게 수정해보세요.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+        ),
 
-              SizedBox(
-                height: 44,
-                child: FilledButton.icon(
-                  onPressed: _showPlaceSearch,
-                  icon: const Icon(
-                    Icons.add_location_alt_outlined,
-                    size: 18,
-                  ),
-                  label: const Text(
-                    '장소 추가',
-                  ),
+        OutlinedButton.icon(
+          onPressed: _updateTravelTimes,
+          icon: const Icon(
+            Icons.route_outlined,
+            size: 18,
+          ),
+          label: const Text(
+            '이동시간 다시 계산',
+          ),
+        ),
+
+        const SizedBox(width: 10),
+
+                SizedBox(
+          width: 180,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: _showPlaceSearch,
+                icon: const Icon(
+                  Icons.add_location_alt_outlined,
+                  size: 18,
+                ),
+                label: const Text('장소 추가'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _showRecommendedPlaces,
+                icon: const Icon(
+                  Icons.explore_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  '추천 관광지 다시보기',
                 ),
               ),
             ],
@@ -1766,97 +1776,23 @@ class _ItineraryScreenState
   // 여행 완료 영역
   // ============================================================
 
-
   Widget _buildCompleteCard() {
-    final textContent = Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
-      children: [
-        const Text(
-          '여행 일정이 준비되었어요.',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        const Text(
-          '저장한 일정은 홈에서 언제든지 다시 확인할 수 있어요.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Color(0xFF69736C),
-            height: 1.6,
-          ),
-        ),
-      ],
-    );
-
-    final homeButton = FilledButton(
-      onPressed: () async {
-        await _savePlan();
-
-        if (!mounted) return;
-
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                const BottomNavigation(),
-          ),
-          (route) => false,
-        );
-      },
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: 18,
-        ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: 20,
       ),
       child: const Text(
-        '일정 저장하고 홈으로 →',
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: 16,
-      ),
-      child: Column(
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= 650) {
-                return Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: textContent,
-                    ),
-                    const SizedBox(width: 24),
-                    homeButton,
-                  ],
-                );
-              }
-
-              return Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.stretch,
-                children: [
-                  textContent,
-                  const SizedBox(height: 16),
-                  homeButton,
-                ],
-              );
-            },
-          ),
-        ],
+        '여행을 마친 후 홈 화면의 진행 중인 여행에서 '
+        '여행 완료를 눌러 기록을 남길 수 있어요.',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.6,
+          color: Color(0xFF69736C),
+        ),
       ),
     );
   }
-
   // ============================================================
   // Desktop
   // ============================================================
