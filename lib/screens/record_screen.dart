@@ -884,7 +884,7 @@ class _TravelRecordDetailScreenState
 
     final openGrid = await showDialog<bool>(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setViewerState) {
@@ -1021,9 +1021,21 @@ class _TravelRecordDetailScreenState
                                                       TextButton(
                                                         style:
                                                             TextButton.styleFrom(
+                                                          fixedSize:
+                                                              const Size(88, 44),
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          backgroundColor:
+                                                              Colors.transparent,
                                                           foregroundColor:
-                                                              const Color(
-                                                            0xFF69736C,
+                                                              const Color(0xFF69736C),
+                                                          overlayColor:
+                                                              const Color(0xFF69736C),
+                                                          side: BorderSide.none,
+                                                          shape:
+                                                              RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(8),
                                                           ),
                                                         ),
                                                         onPressed: () =>
@@ -1040,21 +1052,22 @@ class _TravelRecordDetailScreenState
                                                       FilledButton(
                                                         style:
                                                             FilledButton.styleFrom(
+                                                          fixedSize:
+                                                              const Size(88, 44),
+                                                          padding:
+                                                              EdgeInsets.zero,
                                                           backgroundColor:
-                                                              const Color(
-                                                            0xFFF5E7E7,
-                                                          ),
+                                                              const Color(0xFFF5E7E7),
                                                           foregroundColor:
-                                                              const Color(
-                                                            0xFFAB4747,
-                                                          ),
+                                                              const Color(0xFFAB4747),
                                                           elevation: 0,
+                                                          side: BorderSide.none,
+                                                          shadowColor:
+                                                              Colors.transparent,
                                                           shape:
                                                               RoundedRectangleBorder(
                                                             borderRadius:
-                                                                BorderRadius.circular(
-                                                              8,
-                                                            ),
+                                                                BorderRadius.circular(8),
                                                           ),
                                                         ),
                                                         onPressed: () =>
