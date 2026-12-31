@@ -887,7 +887,8 @@ class _TravelRecordDetailScreenState
                 : 0;
 
             return Dialog(
-              backgroundColor: const Color(0xFF171A18),
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
               insetPadding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -905,7 +906,7 @@ class _TravelRecordDetailScreenState
                         children: [
                           IconButton(
                             tooltip: '전체 보기',
-                            color: Colors.white,
+                            color: const Color(0xFF1F4A3A),
                             onPressed: isBusy
                                 ? null
                                 : () => Navigator.pop(
@@ -923,7 +924,7 @@ class _TravelRecordDetailScreenState
                             '${hasPhoto ? safeIndex + 1 : 0}'
                             ' / ${photos.length}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: const Color(0xFF1F4A3A),
                               fontSize: 15,
                             ),
                           ),
@@ -932,7 +933,7 @@ class _TravelRecordDetailScreenState
 
                           IconButton(
                             tooltip: '사진 삭제',
-                            color: Colors.white,
+                          	color: const Color(0xFF1F4A3A),
                             onPressed: isBusy || !hasPhoto
                                 ? null
                                 : () async {
@@ -941,36 +942,90 @@ class _TravelRecordDetailScreenState
                                       context: context,
                                       builder: (confirmContext) {
                                         return AlertDialog(
+                                          backgroundColor:
+                                              Colors.white,
+                                          surfaceTintColor:
+                                              Colors.transparent,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          constraints:
+                                              const BoxConstraints(
+                                            maxWidth: 420,
+                                          ),
+
                                           title: const Text(
-                                            '이 사진을 삭제할까요?',
+                                            '사진을 삭제할까요?',
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
+
                                           content: const Text(
-                                            '여행 앨범에서 해당 사진이 삭제됩니다.',
+                                            '삭제한 사진은 복구할 수 없어요.',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: Color(0xFF69736C),
+                                              height: 1.5,
+                                            ),
                                           ),
+
+                                          actionsPadding:
+                                              const EdgeInsets.fromLTRB(
+                                            24, 12, 24, 24,
+                                          ),
+
                                           actions: [
-                                            TextButton(
+                                            OutlinedButton(
+                                              style:
+                                                  OutlinedButton.styleFrom(
+                                                foregroundColor:
+                                                    const Color(0xFF69736C),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 24,
+                                                  vertical: 14,
+                                                ),
+                                                shape:
+                                                    RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                              ),
                                               onPressed: () =>
                                                   Navigator.pop(
                                                 confirmContext,
                                                 false,
                                               ),
-                                              child:
-                                                  const Text('취소'),
+                                              child: const Text('취소'),
                                             ),
 
                                             FilledButton(
                                               style:
                                                   FilledButton.styleFrom(
                                                 backgroundColor:
-                                                    Colors.red.shade700,
+                                                    const Color(0xFFB44747),
+                                                foregroundColor:
+                                                    Colors.white,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 24,
+                                                  vertical: 14,
+                                                ),
+                                                shape:
+                                                    RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
                                               ),
                                               onPressed: () =>
                                                   Navigator.pop(
                                                 confirmContext,
                                                 true,
                                               ),
-                                              child:
-                                                  const Text('삭제'),
+                                              child: const Text('삭제'),
                                             ),
                                           ],
                                         );
@@ -1015,7 +1070,7 @@ class _TravelRecordDetailScreenState
 
                           IconButton(
                             tooltip: '닫기',
-                            color: Colors.white,
+                            color: const Color(0xFF1F4A3A),
                             onPressed: isBusy
                                 ? null
                                 : () => Navigator.pop(
@@ -1032,8 +1087,8 @@ class _TravelRecordDetailScreenState
                         children: [
                           IconButton(
                             tooltip: '이전 사진',
-                            color: Colors.white,
-                            disabledColor: Colors.white24,
+                         	  color: const Color(0xFF1F4A3A),
+                            disabledColor: const Color(0xFFDCE3DE),
                             onPressed: !isBusy &&
                                     safeIndex > 0
                                 ? () {
@@ -1067,8 +1122,8 @@ class _TravelRecordDetailScreenState
 
                           IconButton(
                             tooltip: '다음 사진',
-                            color: Colors.white,
-                            disabledColor: Colors.white24,
+                            color: const Color(0xFF1F4A3A),
+                            disabledColor: const Color(0xFFDCE3DE),
                             onPressed: !isBusy &&
                                     safeIndex < photos.length - 1
                                 ? () {
@@ -1090,9 +1145,8 @@ class _TravelRecordDetailScreenState
                       padding: const EdgeInsets.all(14),
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          disabledForegroundColor:
-                              Colors.white70,
+                          foregroundColor: const Color(0xFF1F4A3A),
+                          disabledForegroundColor: const Color(0xFF69736C),
                         ),
                         onPressed: isBusy ||
                                 !hasPhoto ||
