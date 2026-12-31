@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 /// ============================================================
 /// 여행 일정에 들어가는 하나의 관광지
@@ -271,6 +272,8 @@ class TravelDay {
 /// ============================================================
 
 class TravelPlan {
+  final String id;
+
   String regionName;
 
   List<TravelDay> days;
@@ -278,13 +281,16 @@ class TravelPlan {
   DateTime updatedAt;
 
   TravelPlan({
+    String? id,
     required this.regionName,
     List<TravelDay>? days,
     DateTime? updatedAt,
-  })  : days = days ?? [],
+  })  : id = id ??
+            '${DateTime.now().microsecondsSinceEpoch}'
+            '-${Random().nextInt(1000000000)}',
+        days = days ?? [],
         updatedAt =
             updatedAt ?? DateTime.now();
-
   // ============================================================
   // 생성
   // ============================================================
@@ -335,6 +341,7 @@ class TravelPlan {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'regionName': regionName,
       'days':
           days.map((e) => e.toJson()).toList(),
@@ -347,6 +354,8 @@ class TravelPlan {
     Map<String, dynamic> json,
   ) {
     return TravelPlan(
+      id: json['id'] as String? ??
+          'legacy-${json['regionName']}-${json['updatedAt']}',
       regionName:
           json['regionName'] as String? ?? '',
 
