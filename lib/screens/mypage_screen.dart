@@ -21,10 +21,11 @@ class MyPageScreen extends StatefulWidget {
   const MyPageScreen({super.key});
 
   @override
-  State<MyPageScreen> createState() => _MyPageScreenState();
+  State<MyPageScreen> createState() =>
+      MyPageScreenState();
 }
 
-class _MyPageScreenState extends State<MyPageScreen> {
+class MyPageScreenState extends State<MyPageScreen> {
   User? user;
 
   String _guestNickname = '여행자';
@@ -75,6 +76,16 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // 전체 데이터
   // ============================================================
 
+  Future<void> refreshData() async {
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
+    await _loadData();
+  }
+  
   Future<void> _loadData() async {
     await Future.wait([
       _loadUser(),
@@ -117,8 +128,18 @@ class _MyPageScreenState extends State<MyPageScreen> {
 
   Future<void> _loadTravelPlan() async {
     try {
-      savedPlan = await TravelPlanStorage.loadTravelPlan();
+      final plans =
+          await TravelPlanStorage.loadTravelPlans();
+
+      final activePlans = plans.where(
+        (plan) => plan.totalSpotCount > 0,
+      ).toList();
+
+      savedPlan = activePlans.isEmpty
+          ? null
+          : activePlans.first;
     } catch (e) {
+      savedPlan = null;
       debugPrint('여행 일정 조회 실패: $e');
     }
   }
@@ -237,13 +258,24 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // ============================================================
 
   Future<void> _openCurrentTrip() async {
-    if (savedPlan == null) return;
+    await _loadTravelPlan();
+
+    if (!mounted) return;
+
+    setState(() {});
+
+    final plan = savedPlan;
+
+    if (plan == null) {
+      await _startPersonalityTest();
+      return;
+    }
 
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => ItineraryScreen(
-          travelPlan: savedPlan!,
+          travelPlan: plan,
         ),
       ),
     );
@@ -902,9 +934,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
               : '${plan.regionName} · '
                 '${plan.days.length}일 · '
                 '${plan.totalSpotCount}곳',
-          onTap: plan == null
-              ? _startPersonalityTest
-              : _openCurrentTrip,
+          onTap: _openCurrentTrip,
         ),
 
         _buildMenuItem(
