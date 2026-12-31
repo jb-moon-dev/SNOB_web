@@ -81,6 +81,16 @@ class _HomeScreenState extends State<HomeScreen> {
       isLoading = false;
     });
   }
+  void _selectSavedPlan(int index) {
+    if (index < 0 ||
+        index >= savedPlans.length) {
+      return;
+    }
+
+    setState(() {
+      savedPlan = savedPlans[index];
+    });
+  }
 
   // ============================================================
   // 일정 화면 열기
@@ -413,6 +423,11 @@ class _HomeScreenState extends State<HomeScreen> {
       return const SizedBox.shrink();
     }
 
+    final selectedIndex =
+        savedPlans.indexWhere(
+      (item) => item.id == plan.id,
+    );
+    
     final firstDay = plan.days.isNotEmpty
         ? plan.days.first
         : null;
@@ -427,33 +442,6 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment:
           CrossAxisAlignment.start,
       children: [
-        if (savedPlans.length > 1) ...[
-          DropdownButton<String>(
-            value: plan.id,
-            isExpanded: true,
-            items: savedPlans.map((item) {
-              return DropdownMenuItem<String>(
-                value: item.id,
-                child: Text(
-                  '${item.regionName} 여행 · '
-                  '${item.updatedAt.toLocal().toString().substring(0, 16)}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                savedPlan = savedPlans.firstWhere(
-                  (item) => item.id == value,
-                );
-              });
-            },
-          ),
-
-          const SizedBox(height: 16),
-        ],
         const Text(
           '진행 중인 여행',
           style: TextStyle(
@@ -662,41 +650,134 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 20),
 
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth >= 700) {
-                    return Row(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: tripOverview,
-                        ),
 
-                        const SizedBox(width: 32),
+              GestureDetector(
+                onHorizontalDragEnd: (details) {
+                  final velocity =
+                      details.primaryVelocity ?? 0;
 
-                        Expanded(
-                          flex: 4,
-                          child: dayPreview,
-                        ),
-                      ],
+                  if (velocity < -200) {
+                    _selectSavedPlan(
+                      selectedIndex + 1,
+                    );
+                  } else if (velocity > 200) {
+                    _selectSavedPlan(
+                      selectedIndex - 1,
                     );
                   }
-
-                  return Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
-                    children: [
-                      tripOverview,
-
-                      const SizedBox(height: 24),
-
-                      dayPreview,
-                    ],
-                  );
                 },
+                child: Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.center,
+                  children: [
+                    if (savedPlans.length > 1)
+                      SizedBox(
+                        width: 40,
+                        child: selectedIndex > 0
+                            ? IconButton(
+                                tooltip: '최근 여행',
+                                onPressed: () {
+                                  _selectSavedPlan(
+                                    selectedIndex - 1,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.chevron_left,
+                                  size: 30,
+                                  color: snobGreen,
+                                ),
+                              )
+                            : null,
+                      ),
+
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(
+                          milliseconds: 200,
+                        ),
+                        child: LayoutBuilder(
+                          key: ValueKey(plan.id),
+                          builder: (context, constraints) {
+                            if (constraints.maxWidth >= 700) {
+                              return Row(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: tripOverview,
+                                  ),
+                                  const SizedBox(width: 32),
+                                  Expanded(
+                                    flex: 4,
+                                    child: dayPreview,
+                                  ),
+                                ],
+                              );
+                            }
+
+                            return Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
+                              children: [
+                                tripOverview,
+                                const SizedBox(height: 24),
+                                dayPreview,
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+
+                    if (savedPlans.length > 1)
+                      SizedBox(
+                        width: 40,
+                        child: selectedIndex <
+                                savedPlans.length - 1
+                            ? IconButton(
+                                tooltip: '이전 여행',
+                                onPressed: () {
+                                  _selectSavedPlan(
+                                    selectedIndex + 1,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.chevron_right,
+                                  size: 30,
+                                  color: snobGreen,
+                                ),
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
               ),
+
+              if (savedPlans.length > 1) ...[
+                const SizedBox(height: 24),
+
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (int i = 0;
+                        i < savedPlans.length;
+                        i++)
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == selectedIndex
+                              ? snobGreen
+                              : cardBorder,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
