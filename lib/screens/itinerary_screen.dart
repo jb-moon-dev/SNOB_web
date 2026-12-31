@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../models/travel_plan.dart';
@@ -40,8 +41,6 @@ class _ItineraryScreenState
 
   int _routeCalculationToken = 0;
 
-  final Map<int, int> _carTravelMinutes = {};
-
   @override
   void initState() {
     super.initState();
@@ -65,6 +64,7 @@ class _ItineraryScreenState
 
   @override
   void dispose() {
+    _routeCalculationToken++;
     _routeService.dispose();
     super.dispose();
   }
@@ -148,6 +148,7 @@ class _ItineraryScreenState
 
   // ============================================================
   // 시간 자동 계산
+  // 자동차 이동시간 기준으로 일정 시간 계산
   // ============================================================
 
   void _recalculateTimes({
@@ -177,13 +178,17 @@ class _ItineraryScreenState
             i == 0
                 ? 0
                 : spot.travelMinutesFromPrevious,
+        carTravelMinutesFromPrevious:
+            i == 0
+                ? 0
+                : spot.carTravelMinutesFromPrevious,
       );
 
       currentMinute += spot.durationMinutes;
 
       if (i < spots.length - 1) {
         currentMinute +=
-            spots[i + 1].travelMinutesFromPrevious;
+            spots[i + 1].carTravelMinutesFromPrevious;
       }
     }
   }
@@ -195,12 +200,18 @@ class _ItineraryScreenState
   Future<void> _updateTravelTimes({
     bool showMessage = true,
   }) async {
+    final dayIndex = selectedDayIndex;
+
     final spots = List<TravelSpot>.from(
       currentDay.spots,
     );
 
     if (spots.length < 2) {
-      _carTravelMinutes.clear();
+      if (mounted) {
+        setState(() {
+          _recalculatingRoutes = false;
+        });
+      }
       return;
     }
 
@@ -212,8 +223,6 @@ class _ItineraryScreenState
 
     bool hasFallback = false;
     bool hasMissingCoordinates = false;
-
-    final Map<int, int> newCarTravelMinutes = {};
 
     try {
       for (
@@ -232,6 +241,9 @@ class _ItineraryScreenState
           continue;
         }
 
+        int? walkingMinutes;
+        int? carMinutes;
+
         final walkingRoute =
             await _routeService.getWalkingRoute(
           startLatitude: previous.latitude!,
@@ -248,10 +260,8 @@ class _ItineraryScreenState
           return;
         }
 
-        spots[i] = current.copyWith(
-          travelMinutesFromPrevious:
-              walkingRoute.durationMinutes,
-        );
+        walkingMinutes =
+            walkingRoute.durationMinutes;
 
         if (!walkingRoute.fromApi) {
           hasFallback = true;
@@ -266,9 +276,11 @@ class _ItineraryScreenState
             endLongitude: current.longitude!,
           );
 
-          newCarTravelMinutes[i] =
+          carMinutes =
               drivingRoute.durationMinutes;
-        } catch (_) {}
+        } catch (_) {
+          // 자동차 경로 계산 실패 시 기존 저장값 유지
+        }
 
         if (!mounted) {
           return;
@@ -277,6 +289,18 @@ class _ItineraryScreenState
         if (token != _routeCalculationToken) {
           return;
         }
+
+        // 사용자가 직접 설정한 도보 시간은 유지한다.
+        // 자동차 시간은 별도로 갱신한다.
+        spots[i] = current.copyWith(
+          travelMinutesFromPrevious:
+              current.isTravelTimeManuallySet
+                  ? current.travelMinutesFromPrevious
+                  : walkingMinutes,
+          carTravelMinutesFromPrevious:
+              carMinutes ??
+                  current.carTravelMinutesFromPrevious,
+        );
       }
 
       if (!mounted) {
@@ -284,6 +308,12 @@ class _ItineraryScreenState
       }
 
       if (token != _routeCalculationToken) {
+        return;
+      }
+
+      // 계산 도중 다른 Day로 이동했다면
+      // 현재 선택된 Day에 결과를 잘못 적용하지 않는다.
+      if (dayIndex != selectedDayIndex) {
         return;
       }
 
@@ -296,9 +326,13 @@ class _ItineraryScreenState
           currentDay.spots[i] = spots[i];
         }
 
-        _carTravelMinutes
-          ..clear()
-          ..addAll(newCarTravelMinutes);
+        if (currentDay.spots.isNotEmpty) {
+          currentDay.spots[0] =
+              currentDay.spots[0].copyWith(
+            travelMinutesFromPrevious: 0,
+            carTravelMinutesFromPrevious: 0,
+          );
+        }
 
         _recalculateTimes();
       });
@@ -316,7 +350,7 @@ class _ItineraryScreenState
             '좌표가 없는 장소는 이동시간을 계산하지 못했어요.';
       } else if (hasFallback) {
         message =
-            '도보 이동시간을 기준으로 일정이 계산됐어요.';
+            '도보 이동시간을 기준으로 일부 구간이 계산됐어요.';
       } else {
         message =
             '도보와 자동차 이동시간을 계산했어요.';
@@ -474,6 +508,9 @@ class _ItineraryScreenState
       ),
       travelMinutesFromPrevious:
           isFirst ? 0 : 20,
+      carTravelMinutesFromPrevious:
+          isFirst ? 0 : 0,
+      isTravelTimeManuallySet: false,
     );
 
     setState(() {
@@ -585,14 +622,14 @@ class _ItineraryScreenState
                 ),
                 ...options.map(
                   (minutes) {
-                    final selected =
+                    final isSelected =
                         spot.travelMinutesFromPrevious ==
                             minutes;
 
                     return ListTile(
                       leading: Icon(
                         Icons.directions_walk_outlined,
-                        color: selected
+                        color: isSelected
                             ? Theme.of(context)
                                 .colorScheme
                                 .primary
@@ -601,7 +638,7 @@ class _ItineraryScreenState
                       title: Text(
                         _durationText(minutes),
                       ),
-                      trailing: selected
+                      trailing: isSelected
                           ? Icon(
                               Icons.check,
                               color: Theme.of(context)
@@ -629,13 +666,10 @@ class _ItineraryScreenState
       return;
     }
 
-    // 자동 경로 계산이 진행 중이라면 무효화한다.
-    // 기존 비동기 계산 결과가 수동 설정값을 덮어쓰지 않도록 한다.
+    // 진행 중인 자동 경로 계산을 무효화한다.
+    // 수동 설정값이 비동기 계산 결과로 덮어써지지 않도록 한다.
     _routeCalculationToken++;
 
-    // 변경 창이 열려 있는 동안 자동 경로 계산이
-    // 장소 객체를 새로 만들었을 수 있으므로,
-    // 기존 객체의 indexOf가 아닌 장소 정보로 다시 찾는다.
     final index = currentDay.spots.indexWhere(
       (currentSpot) {
         if (spot.kakaoPlaceId != null &&
@@ -661,6 +695,7 @@ class _ItineraryScreenState
           currentDay.spots[index].copyWith(
         travelMinutesFromPrevious:
             selected,
+        isTravelTimeManuallySet: true,
       );
 
       _recalculateTimes();
@@ -720,14 +755,14 @@ class _ItineraryScreenState
                 ),
                 ...options.map(
                   (minutes) {
-                    final selected =
+                    final isSelected =
                         spot.durationMinutes ==
                             minutes;
 
                     return ListTile(
                       leading: Icon(
                         Icons.schedule_outlined,
-                        color: selected
+                        color: isSelected
                             ? Theme.of(context)
                                 .colorScheme
                                 .primary
@@ -736,7 +771,7 @@ class _ItineraryScreenState
                       title: Text(
                         _durationText(minutes),
                       ),
-                      trailing: selected
+                      trailing: isSelected
                           ? Icon(
                               Icons.check,
                               color: Theme.of(context)
@@ -760,7 +795,7 @@ class _ItineraryScreenState
       },
     );
 
-    if (selected == null) {
+    if (selected == null || !mounted) {
       return;
     }
 
@@ -773,7 +808,7 @@ class _ItineraryScreenState
 
     setState(() {
       currentDay.spots[index] =
-          spot.copyWith(
+          currentDay.spots[index].copyWith(
         durationMinutes: selected,
       );
 
@@ -790,13 +825,19 @@ class _ItineraryScreenState
   Future<void> _removeSpot(
     TravelSpot spot,
   ) async {
+    _routeCalculationToken++;
+
     setState(() {
+      _recalculatingRoutes = false;
+
       currentDay.spots.remove(spot);
 
       if (currentDay.spots.isNotEmpty) {
         currentDay.spots[0] =
             currentDay.spots[0].copyWith(
           travelMinutesFromPrevious: 0,
+          carTravelMinutesFromPrevious: 0,
+          isTravelTimeManuallySet: false,
         );
 
         _recalculateTimes();
@@ -822,7 +863,11 @@ class _ItineraryScreenState
       newIndex -= 1;
     }
 
+    _routeCalculationToken++;
+
     setState(() {
+      _recalculatingRoutes = false;
+
       final spot =
           currentDay.spots.removeAt(oldIndex);
 
@@ -835,6 +880,8 @@ class _ItineraryScreenState
         currentDay.spots[0] =
             currentDay.spots[0].copyWith(
           travelMinutesFromPrevious: 0,
+          carTravelMinutesFromPrevious: 0,
+          isTravelTimeManuallySet: false,
         );
       }
 
@@ -916,8 +963,10 @@ class _ItineraryScreenState
 
     for (final spot in spots) {
       totalDuration += spot.durationMinutes;
+
+      // 상단 이동시간 합계는 자동차 기준
       totalTravel +=
-          spot.travelMinutesFromPrevious;
+          spot.carTravelMinutesFromPrevious;
     }
 
     final lastSpot =
@@ -952,7 +1001,7 @@ class _ItineraryScreenState
         ),
         Expanded(
           child: _WebSummaryItem(
-            icon: Icons.directions_walk_outlined,
+            icon: Icons.directions_car_outlined,
             title: '이동',
             value: _durationText(
               totalTravel,
@@ -1080,8 +1129,11 @@ class _ItineraryScreenState
       ),
       child: OutlinedButton(
         onPressed: () async {
+          _routeCalculationToken++;
+
           setState(() {
             selectedDayIndex = index;
+            _recalculatingRoutes = false;
           });
 
           await _updateTravelTimes(
@@ -1160,7 +1212,7 @@ class _ItineraryScreenState
         spot.travelMinutesFromPrevious;
 
     final carMinutes =
-        _carTravelMinutes[index];
+        spot.carTravelMinutesFromPrevious;
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -1220,7 +1272,7 @@ class _ItineraryScreenState
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  carMinutes == null
+                  carMinutes <= 0
                       ? '자동차 계산 중'
                       : '차 ${_durationText(carMinutes)}',
                   overflow:
@@ -1739,7 +1791,7 @@ class _ItineraryScreenState
 
         const SizedBox(width: 10),
 
-                SizedBox(
+        SizedBox(
           width: 180,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1793,6 +1845,7 @@ class _ItineraryScreenState
       ),
     );
   }
+
   // ============================================================
   // Desktop
   // ============================================================
@@ -2056,9 +2109,11 @@ class _ItineraryScreenState
 
                     return GestureDetector(
                       onTap: () async {
+                        _routeCalculationToken++;
+
                         setState(() {
-                          selectedDayIndex =
-                              index;
+                          selectedDayIndex = index;
+                          _recalculatingRoutes = false;
                         });
 
                         await _updateTravelTimes(
@@ -2197,7 +2252,7 @@ class _ItineraryScreenState
     return Scaffold(
       backgroundColor:
           const Color(0xFFFAFAF8),
-       appBar: PreferredSize(
+      appBar: PreferredSize(
         preferredSize: const Size.fromHeight(72),
         child: SafeArea(
           bottom: false,
