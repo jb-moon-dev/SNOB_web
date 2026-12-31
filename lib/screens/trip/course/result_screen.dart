@@ -1886,184 +1886,141 @@ class _CourseResultScreenState
     StateSetter setModalState,
   ) {
     return Container(
-      margin:
-          const EdgeInsets.only(
-        bottom: 14,
-      ),
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.grey.shade50,
-        borderRadius:
-            BorderRadius.circular(16),
-        border: Border.all(
-          color:
-              Colors.grey.shade200,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: Color(0xFFE3E7E3),
+          ),
         ),
       ),
-      child: Padding(
-        padding:
-            const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration:
-                      BoxDecoration(
-                    color:
-                        Colors.black,
-                    borderRadius:
-                        BorderRadius.circular(
-                      20,
-                    ),
-                  ),
-                  child: Text(
-                    'DAY ${day.day}',
-                    style:
-                        const TextStyle(
-                      color:
-                          Colors.white,
-                      fontWeight:
-                          FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'DAY ${day.day}',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1F4A3A),
                 ),
-                const SizedBox(
-                  width: 10,
+              ),
+              const Spacer(),
+              Text(
+                '${day.spots.length}곳',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF69736C),
                 ),
-                Text(
-                  '${day.spots.length}곳',
-                  style:
-                      const TextStyle(
-                    color:
-                        Colors.grey,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(
-              height: 12,
-            ),
-            if (day.spots.isEmpty)
-              const Padding(
-                padding:
-                    EdgeInsets.symmetric(
-                  vertical: 12,
-                ),
-                child: Text(
-                  '아직 추가한 관광지가 없어요.',
-                  style:
-                      TextStyle(
-                    color:
-                        Colors.grey,
-                  ),
-                ),
-              )
-            else
-              ...day.spots
-                  .asMap()
-                  .entries
-                  .map(
-                (
-                  MapEntry<int, TravelSpot> entry,
-                ) {
-                  final int index =
-                      entry.key;
+              ),
+            ],
+          ),
 
-                  final TravelSpot spot =
-                      entry.value;
+          const SizedBox(height: 14),
 
-                  return ListTile(
-                    contentPadding:
-                        EdgeInsets.zero,
-                    leading: SizedBox(
+          if (day.spots.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: 8,
+              ),
+              child: Text(
+                '아직 추가한 관광지가 없어요.',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF929A94),
+                ),
+              ),
+            )
+          else
+            ...day.spots.asMap().entries.map((entry) {
+              final int index = entry.key;
+              final TravelSpot spot = entry.value;
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 7,
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
                       width: 24,
-                      height: 34,
-                      child: Center(
-                        child: Text(
-                          '${index + 1}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F4A3A),
-                          ),
+                      child: Text(
+                        '${index + 1}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1F4A3A),
                         ),
                       ),
                     ),
-                    title: Text(
-                      spot.name,
-                      style:
-                          const TextStyle(
-                        fontWeight:
-                            FontWeight.w600,
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            spot.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF303832),
+                            ),
+                          ),
+
+                          if (spot.category != null &&
+                              spot.category!.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              spot.category!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF69736C),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    subtitle:
-                        spot.category !=
-                                null
-                            ? Text(
-                                spot.category!,
-                              )
-                            : null,
-                    trailing:
-                        IconButton(
-                      icon:
-                          const Icon(
-                        Icons
-                            .delete_outline,
+
+                    IconButton(
+                      tooltip: '일정에서 삭제',
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 19,
+                        color: Color(0xFF69736C),
                       ),
-                      onPressed:
-                          () async {
-                        day.spots
-                            .removeWhere(
-                          (
-                            TravelSpot item,
-                          ) =>
-                              item.name ==
-                              spot.name,
+                      onPressed: () async {
+                        day.spots.removeWhere(
+                          (TravelSpot item) =>
+                              item.name == spot.name,
                         );
 
-                        travelPlan
-                                .updatedAt =
+                        travelPlan.updatedAt =
                             DateTime.now();
 
                         await TravelPlanStorage
-                            .saveTravelPlan(
-                          travelPlan,
-                        );
+                            .saveTravelPlan(travelPlan);
 
-                        if (!mounted) {
-                          return;
-                        }
+                        if (!mounted) return;
 
-                        setState(
-                          () {},
-                        );
-
-                        setModalState(
-                          () {},
-                        );
+                        setState(() {});
+                        setModalState(() {});
                       },
                     ),
-                  );
-                },
-              ),
-          ],
-        ),
+                  ],
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
-
 
   // ============================================================
   // 일정 추가 Day 선택
@@ -2224,7 +2181,20 @@ class _CourseResultScreenState
 
                   SizedBox(
                     width: double.infinity,
+                    
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        foregroundColor:
+                            const Color(0xFF1F4A3A),
+                        side: const BorderSide(
+                          color: Color(0xFFC9D3CD),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(8),
+                        ),
+                      ),
                       onPressed: () async {
                         if (isSaving) return;
 
@@ -2539,6 +2509,16 @@ class _CourseResultScreenState
                         const SizedBox(height: 12),
 
                         FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            backgroundColor:
+                                const Color(0xFF1F4A3A),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(8),
+                            ),
+                          ),
                           onPressed:
                               isSaving ||
                               travelPlan.totalSpotCount == 0
