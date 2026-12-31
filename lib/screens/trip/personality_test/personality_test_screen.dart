@@ -86,6 +86,7 @@ class _PersonalityTestScreenState
                 ..shuffle(Random()),
         )
         .toList();
+  }
 
   // ============================================================
   // 다음 질문
