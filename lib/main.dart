@@ -5,6 +5,7 @@ import 'package:kakao_map_plugin/kakao_map_plugin.dart';
 import 'screens/onboarding_screen.dart';
 import 'widgets/bottom_navigation.dart';
 import 'services/kakao_auth_service.dart';
+import 'package:web/web.dart' as web;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -997,39 +998,57 @@ class _StartScreenState extends State<StartScreen> {
   // ============================================================
 
   Future<void> checkLogin() async {
-    print('로그인 상태 확인 시작');
-
     await Future.delayed(
       const Duration(milliseconds: 300),
     );
 
+    if (!mounted) return;
+
+    final uri = Uri.base;
+    final code = uri.queryParameters['code'];
+
+    if (code != null && code.isNotEmpty) {
+      await KakaoAuthService.login(context);
+
+      final parameters =
+          Map<String, String>.from(
+        uri.queryParameters,
+      );
+
+      parameters.remove('code');
+      parameters.remove('state');
+
+      final cleanUri = uri.replace(
+        queryParameters: parameters,
+      );
+
+      web.window.history.replaceState(
+        null,
+        '',
+        cleanUri.toString(),
+      );
+    }
+
     final bool hasToken =
         await KakaoAuthService.checkToken();
 
-    print('로그인 상태 : $hasToken');
-
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) {
           if (hasToken) {
-            print('BottomNavigation으로 이동');
-
             return const BottomNavigation();
           }
 
-          print('OnboardingScreen으로 이동');
-
-          return const OnboardingScreen();
+          return const OnboardingScreen(
+            startAtLogin: true,
+          );
         },
       ),
     );
   }
-
   // ============================================================
   // 화면
   // ============================================================
