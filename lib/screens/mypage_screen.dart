@@ -756,21 +756,13 @@ class _MyPageScreenState extends State<MyPageScreen> {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
+                                    const CircleAvatar(
                     radius: 32,
-                    backgroundColor:
-                        _lightGreen,
-                    backgroundImage:
-                        hasImage
-                            ? NetworkImage(profileImage!)
-                            : null,
-                    child: hasImage
-                        ? null
-                        : const Icon(
-                            Icons.person_outline,
-                            size: 32,
-                            color: _snobGreen,
-                          ),
+                    backgroundColor: Color(0xFFEAF0E7),
+                    child: CustomPaint(
+                      size: Size(44, 44),
+                      painter: _SnobLeafPainter(),
+                    ),
                   ),
 
                   const SizedBox(width: 14),
@@ -1181,4 +1173,50 @@ class _MyPageScreenState extends State<MyPageScreen> {
       ),
     );
   }
+}
+
+class _SnobLeafPainter extends CustomPainter {
+  const _SnobLeafPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+
+    canvas.scale(
+      size.width / 36,
+      size.height / 36,
+    );
+
+    final paint = Paint()
+      ..color = const Color(0xFF64836F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final stem = Path()
+      ..moveTo(18, 31)
+      ..quadraticBezierTo(17, 23, 18, 17);
+
+    final leftLeaf = Path()
+      ..moveTo(18, 23)
+      ..cubicTo(8, 23, 4, 16, 5, 9)
+      ..cubicTo(13, 9, 18, 14, 18, 23);
+
+    final rightLeaf = Path()
+      ..moveTo(18, 18)
+      ..cubicTo(17, 9, 24, 4, 32, 5)
+      ..cubicTo(32, 13, 26, 18, 18, 18);
+
+    canvas.drawPath(stem, paint);
+    canvas.drawPath(leftLeaf, paint);
+    canvas.drawPath(rightLeaf, paint);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(
+    covariant _SnobLeafPainter oldDelegate,
+  ) => false;
 }
