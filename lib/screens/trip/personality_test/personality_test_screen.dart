@@ -42,7 +42,14 @@ class _PersonalityTestScreenState
 
   late List<Question> shuffledQuestions;
 
-  late List<Answer> shuffledAnswers;
+  late List<List<Answer>> _answerOrders;
+
+  List<Answer> get shuffledAnswers =>
+      _answerOrders[currentQuestion];
+
+  final Map<int, Answer> _selectedAnswers = {};
+
+  bool _isFinishing = false;
 
   // ============================================================
   // SNOB Web 디자인
@@ -72,22 +79,37 @@ class _PersonalityTestScreenState
     // 기존 첫 번째 질문 답변 랜덤 섞기
     // ============================================================
 
-    shuffledAnswers = List<Answer>.from(
-      shuffledQuestions[currentQuestion].answers,
-    )..shuffle(Random());
-  }
+    _answerOrders = shuffledQuestions
+        .map(
+          (question) =>
+              List<Answer>.from(question.answers)
+                ..shuffle(Random()),
+        )
+        .toList();
 
   // ============================================================
   // 다음 질문
   // ============================================================
 
   void nextQuestion() {
+    if (_isFinishing ||
+        !_selectedAnswers.containsKey(currentQuestion) ||
+        currentQuestion >= shuffledQuestions.length - 1) {
+      return;
+    }
+
     setState(() {
       currentQuestion++;
+    });
+  }
 
-      shuffledAnswers = List<Answer>.from(
-        shuffledQuestions[currentQuestion].answers,
-      )..shuffle(Random());
+  void previousQuestion() {
+    if (_isFinishing || currentQuestion == 0) {
+      return;
+    }
+
+    setState(() {
+      currentQuestion--;
     });
   }
 
@@ -256,23 +278,45 @@ class _PersonalityTestScreenState
   // ============================================================
 
   void selectAnswer(Answer answer) {
-    // ------------------------------------------------------------
-    // 기존 점수 추가
-    // ------------------------------------------------------------
+    if (_isFinishing) return;
 
-    scoreManager.addScore(answer);
-
-    // ------------------------------------------------------------
-    // 기존 마지막 질문 확인
-    // ------------------------------------------------------------
+    setState(() {
+      _selectedAnswers[currentQuestion] = answer;
+    });
 
     if (currentQuestion ==
         shuffledQuestions.length - 1) {
-      // 마지막 질문이면 기존 결과 계산
-      finishTest();
+      _submitTest();
     } else {
-      // 다음 질문
       nextQuestion();
+    }
+  }
+
+  Future<void> _submitTest() async {
+    if (_isFinishing ||
+        _selectedAnswers.length !=
+            shuffledQuestions.length) {
+      return;
+    }
+
+    setState(() {
+      _isFinishing = true;
+    });
+
+    try {
+      scoreManager.reset();
+
+      for (final answer in _selectedAnswers.values) {
+        scoreManager.addScore(answer);
+      }
+
+      await finishTest();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isFinishing = false;
+        });
+      }
     }
   }
 
@@ -402,6 +446,9 @@ class _PersonalityTestScreenState
     Answer answer,
     int index,
   ) {
+    final isSelected =
+        _selectedAnswers[currentQuestion] == answer;
+
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
@@ -409,7 +456,9 @@ class _PersonalityTestScreenState
           selectAnswer(answer);
         },
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
+          backgroundColor: isSelected
+              ? const Color(0xFFEAF2EC)
+              : Colors.white,
           foregroundColor: textColor,
           minimumSize: const Size(0, 68),
           padding: const EdgeInsets.symmetric(
@@ -417,8 +466,10 @@ class _PersonalityTestScreenState
             vertical: 18,
           ),
           alignment: Alignment.centerLeft,
-          side: const BorderSide(
-            color: Color(0xFFDCE3DE),
+          side: BorderSide(
+            color: isSelected
+                ? snobGreen
+                : const Color(0xFFDCE3DE),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -465,25 +516,21 @@ class _PersonalityTestScreenState
   // ============================================================
   // 답변 목록
   // ============================================================
-
   Widget _buildAnswers() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...shuffledAnswers
-            .asMap()
-            .entries
-            .map(
-              (entry) => Padding(
-                padding: const EdgeInsets.only(
-                  bottom: 12,
-                ),
-                child: _buildAnswerCard(
-                  entry.value,
-                  entry.key,
-                ),
-              ),
+        ...shuffledAnswers.asMap().entries.map(
+          (entry) => Padding(
+            padding: const EdgeInsets.only(
+              bottom: 12,
             ),
+            child: _buildAnswerCard(
+              entry.value,
+              entry.key,
+            ),
+          ),
+        ),
 
         const SizedBox(height: 8),
 
@@ -495,10 +542,26 @@ class _PersonalityTestScreenState
             color: Color(0xFF69736C),
           ),
         ),
+
+        const SizedBox(height: 20),
+
+        if (currentQuestion > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _isFinishing
+                  ? null
+                  : previousQuestion,
+              icon: const Icon(
+                Icons.arrow_back,
+                size: 18,
+              ),
+              label: const Text('이전 질문'),
+            ),
+          ),
       ],
     );
   }
-
   // ============================================================
   // 반응형 화면
   // ============================================================
