@@ -22,6 +22,10 @@ class KakaoAuthService {
   // kakaoUser
   // ============================================================
 
+  static User? _currentUser;
+
+  static User? get currentUser => _currentUser;
+  
   static Future<User?> login(BuildContext context) async {
     try {
       print('');
@@ -161,6 +165,8 @@ class KakaoAuthService {
       if (nickname != null) {
         print('사용자 닉네임 : $nickname');
       }
+      
+      _currentUser = user;
 
       return user;
     } catch (e, stackTrace) {
@@ -186,17 +192,9 @@ class KakaoAuthService {
   // 필요하면 이후 별도의 웹 세션/JWT 방식으로 구현할 수 있다.
   // ============================================================
 
+
   static Future<bool> checkToken() async {
-    print('웹 로그인 상태 확인');
-
-    // 현재는 웹에서 별도의 세션 토큰을 저장하지 않으므로
-    // 기본적으로 false를 반환한다.
-    //
-    // 로그인 상태를 유지하려면 이후
-    // localStorage / secure cookie / 자체 JWT 등을
-    // 사용하는 방식으로 구현해야 한다.
-
-    return false;
+    return _currentUser != null;
   }
 
   // ============================================================
@@ -207,15 +205,6 @@ class KakaoAuthService {
   // ============================================================
 
   static Future<void> logout() async {
-    try {
-      print('웹 카카오 로그아웃');
-
-      // 현재 별도의 카카오 SDK 토큰을 Flutter에서 관리하지 않으므로
-      // 여기서는 별도 SDK logout을 호출하지 않는다.
-
-      print('웹 카카오 로그아웃 완료');
-    } catch (e) {
-      print('웹 카카오 로그아웃 오류 : $e');
-    }
+    _currentUser = null;
   }
 }
