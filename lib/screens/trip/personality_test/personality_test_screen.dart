@@ -373,21 +373,27 @@ class _PersonalityTestScreenState
 
             const Spacer(),
 
-            if (currentQuestion > 0)
-              IconButton(
-                onPressed: _isFinishing
-                    ? null
-                    : previousQuestion,
-                icon: const RotatedBox(
-                  quarterTurns: 2,
-                  child: Icon(
-                    Icons.chevron_right,
-                    size: 26,
-                    color: snobGreen,
-                  ),
-                ),
-                tooltip: '이전 질문',
-              ),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: currentQuestion > 0
+                  ? IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: _isFinishing
+                          ? null
+                          : previousQuestion,
+                      icon: const RotatedBox(
+                        quarterTurns: 2,
+                        child: Icon(
+                          Icons.chevron_right,
+                          size: 26,
+                          color: snobGreen,
+                        ),
+                      ),
+                      tooltip: '이전 질문',
+                    )
+                  : const SizedBox.shrink(),
+            ),
 
             Text(
               '${currentQuestion + 1} / $total',
