@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'dart:math';
 
@@ -47,8 +48,14 @@ class TravelSpot {
   /// 해당 장소에서 머무르는 시간
   final int durationMinutes;
 
-  /// 이전 장소에서 현재 장소까지 이동시간
+  /// 이전 장소에서 현재 장소까지 도보 이동시간
   final int travelMinutesFromPrevious;
+
+  /// 이전 장소에서 현재 장소까지 자동차 이동시간
+  final int carTravelMinutesFromPrevious;
+
+  /// 도보 이동시간을 사용자가 직접 설정했는지 여부
+  final bool isTravelTimeManuallySet;
 
   const TravelSpot({
     required this.name,
@@ -64,6 +71,8 @@ class TravelSpot {
     this.startMinute,
     this.durationMinutes = 60,
     this.travelMinutesFromPrevious = 0,
+    this.carTravelMinutesFromPrevious = 0,
+    this.isTravelTimeManuallySet = false,
   });
 
   // ============================================================
@@ -84,6 +93,8 @@ class TravelSpot {
     int? startMinute,
     int? durationMinutes,
     int? travelMinutesFromPrevious,
+    int? carTravelMinutesFromPrevious,
+    bool? isTravelTimeManuallySet,
   }) {
     return TravelSpot(
       name: name ?? this.name,
@@ -101,6 +112,12 @@ class TravelSpot {
       travelMinutesFromPrevious:
           travelMinutesFromPrevious ??
               this.travelMinutesFromPrevious,
+      carTravelMinutesFromPrevious:
+          carTravelMinutesFromPrevious ??
+              this.carTravelMinutesFromPrevious,
+      isTravelTimeManuallySet:
+          isTravelTimeManuallySet ??
+              this.isTravelTimeManuallySet,
     );
   }
 
@@ -128,6 +145,10 @@ class TravelSpot {
       'durationMinutes': durationMinutes,
       'travelMinutesFromPrevious':
           travelMinutesFromPrevious,
+      'carTravelMinutesFromPrevious':
+          carTravelMinutesFromPrevious,
+      'isTravelTimeManuallySet':
+          isTravelTimeManuallySet,
     };
   }
 
@@ -169,6 +190,16 @@ class TravelSpot {
                 json['travelMinutesFromPrevious'],
               ) ??
               0,
+
+      carTravelMinutesFromPrevious:
+          _asInt(
+                json['carTravelMinutesFromPrevious'],
+              ) ??
+              0,
+
+      isTravelTimeManuallySet:
+          json['isTravelTimeManuallySet'] as bool? ??
+              false,
     );
   }
 
@@ -291,6 +322,7 @@ class TravelPlan {
         days = days ?? [],
         updatedAt =
             updatedAt ?? DateTime.now();
+
   // ============================================================
   // 생성
   // ============================================================
