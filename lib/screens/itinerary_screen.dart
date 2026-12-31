@@ -195,6 +195,7 @@ class _ItineraryScreenState
 
   // ============================================================
   // 실제 좌표 기반 이동시간 계산
+  // 도보와 자동차 모두 자동 계산
   // ============================================================
 
   Future<void> _updateTravelTimes({
@@ -244,13 +245,25 @@ class _ItineraryScreenState
         int? walkingMinutes;
         int? carMinutes;
 
-        final walkingRoute =
-            await _routeService.getWalkingRoute(
-          startLatitude: previous.latitude!,
-          startLongitude: previous.longitude!,
-          endLatitude: current.latitude!,
-          endLongitude: current.longitude!,
-        );
+        // 도보 이동시간 자동 계산
+        try {
+          final walkingRoute =
+              await _routeService.getWalkingRoute(
+            startLatitude: previous.latitude!,
+            startLongitude: previous.longitude!,
+            endLatitude: current.latitude!,
+            endLongitude: current.longitude!,
+          );
+
+          walkingMinutes =
+              walkingRoute.durationMinutes;
+
+          if (!walkingRoute.fromApi) {
+            hasFallback = true;
+          }
+        } catch (_) {
+          // 도보 경로 계산 실패 시 기존 저장값 유지
+        }
 
         if (!mounted) {
           return;
@@ -260,13 +273,7 @@ class _ItineraryScreenState
           return;
         }
 
-        walkingMinutes =
-            walkingRoute.durationMinutes;
-
-        if (!walkingRoute.fromApi) {
-          hasFallback = true;
-        }
-
+        // 자동차 이동시간 자동 계산
         try {
           final drivingRoute =
               await _routeService.getDrivingRoute(
@@ -291,12 +298,13 @@ class _ItineraryScreenState
         }
 
         // 사용자가 직접 설정한 도보 시간은 유지한다.
-        // 자동차 시간도 사용자가 직접 설정했다면 유지한다.
+        // 사용자가 직접 설정한 자동차 시간도 유지한다.
         spots[i] = current.copyWith(
           travelMinutesFromPrevious:
               current.isTravelTimeManuallySet
                   ? current.travelMinutesFromPrevious
-                  : walkingMinutes,
+                  : walkingMinutes ??
+                      current.travelMinutesFromPrevious,
           carTravelMinutesFromPrevious:
               current.isCarTravelTimeManuallySet
                   ? current.carTravelMinutesFromPrevious
@@ -313,8 +321,6 @@ class _ItineraryScreenState
         return;
       }
 
-      // 계산 도중 다른 Day로 이동했다면
-      // 현재 선택된 Day에 결과를 잘못 적용하지 않는다.
       if (dayIndex != selectedDayIndex) {
         return;
       }
@@ -354,7 +360,7 @@ class _ItineraryScreenState
             '좌표가 없는 장소는 이동시간을 계산하지 못했어요.';
       } else if (hasFallback) {
         message =
-            '도보 이동시간을 기준으로 일부 구간이 계산됐어요.';
+            '일부 구간은 대체 경로를 사용해 계산했어요.';
       } else {
         message =
             '도보와 자동차 이동시간을 계산했어요.';
@@ -575,12 +581,13 @@ class _ItineraryScreenState
   }
 
   // ============================================================
-  // 자동차 이동시간 수동 변경
+  // 도보 / 자동차 이동시간 수동 변경
   // ============================================================
 
   Future<void> _changeTravelTime(
-    TravelSpot spot,
-  ) async {
+    TravelSpot spot, {
+    required bool isWalking,
+  }) async {
     final options = <int>[
       5,
       10,
@@ -607,8 +614,8 @@ class _ItineraryScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
                     20,
                     4,
                     20,
@@ -617,8 +624,10 @@ class _ItineraryScreenState
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '자동차 이동시간 직접 설정',
-                      style: TextStyle(
+                      isWalking
+                          ? '도보 이동시간 직접 설정'
+                          : '자동차 이동시간 직접 설정',
+                      style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                       ),
@@ -627,13 +636,19 @@ class _ItineraryScreenState
                 ),
                 ...options.map(
                   (minutes) {
+                    final currentMinutes =
+                        isWalking
+                            ? spot.travelMinutesFromPrevious
+                            : spot.carTravelMinutesFromPrevious;
+
                     final isSelected =
-                        spot.carTravelMinutesFromPrevious ==
-                            minutes;
+                        currentMinutes == minutes;
 
                     return ListTile(
                       leading: Icon(
-                        Icons.directions_car_outlined,
+                        isWalking
+                            ? Icons.directions_walk_outlined
+                            : Icons.directions_car_outlined,
                         color: isSelected
                             ? Theme.of(context)
                                 .colorScheme
@@ -696,11 +711,19 @@ class _ItineraryScreenState
     setState(() {
       _recalculatingRoutes = false;
 
-      currentDay.spots[index] =
-          currentDay.spots[index].copyWith(
-        carTravelMinutesFromPrevious: selected,
-        isCarTravelTimeManuallySet: true,
-      );
+      if (isWalking) {
+        currentDay.spots[index] =
+            currentDay.spots[index].copyWith(
+          travelMinutesFromPrevious: selected,
+          isTravelTimeManuallySet: true,
+        );
+      } else {
+        currentDay.spots[index] =
+            currentDay.spots[index].copyWith(
+          carTravelMinutesFromPrevious: selected,
+          isCarTravelTimeManuallySet: true,
+        );
+      }
 
       _recalculateTimes();
     });
@@ -1204,6 +1227,7 @@ class _ItineraryScreenState
 
   // ============================================================
   // 이동 구간
+  // 도보 / 자동차 각각 눌러서 수정
   // ============================================================
 
   Widget _buildTravelSegment(
@@ -1227,76 +1251,122 @@ class _ItineraryScreenState
         top: 2,
         bottom: 12,
       ),
-      child: InkWell(
-        borderRadius:
-            BorderRadius.circular(14),
-        onTap: () => _changeTravelTime(
-          spot,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
         ),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 10,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius:
+              BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.grey.shade200,
           ),
-          decoration: BoxDecoration(
-            color: Colors.grey.shade50,
-            borderRadius:
-                BorderRadius.circular(14),
-            border: Border.all(
-              color: Colors.grey.shade200,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.directions_walk_outlined,
-                size: 17,
-                color: Colors.grey.shade600,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '도보 ${_durationText(walkingMinutes)}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w600,
+        ),
+        child: Row(
+          children: [
+            // 도보 이동시간 수정
+            Expanded(
+              child: InkWell(
+                borderRadius:
+                    BorderRadius.circular(10),
+                onTap: () => _changeTravelTime(
+                  spot,
+                  isWalking: true,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '·',
-                style: TextStyle(
-                  color: Colors.grey.shade400,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Icon(
-                Icons.directions_car_outlined,
-                size: 17,
-                color: Colors.grey.shade600,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  carMinutes <= 0
-                      ? '자동차 계산 중'
-                      : '차 ${_durationText(carMinutes)}',
-                  overflow:
-                      TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w600,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 5,
+                    horizontal: 2,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.directions_walk_outlined,
+                        size: 18,
+                        color: Colors.grey.shade700,
+                      ),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          '도보 ${_durationText(walkingMinutes)}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: Colors.grey.shade500,
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Icon(
-                Icons.edit_outlined,
-                size: 15,
-                color: Colors.grey.shade500,
+            ),
+
+            Container(
+              width: 1,
+              height: 24,
+              margin: const EdgeInsets.symmetric(
+                horizontal: 8,
               ),
-            ],
-          ),
+              color: Colors.grey.shade300,
+            ),
+
+            // 자동차 이동시간 수정
+            Expanded(
+              child: InkWell(
+                borderRadius:
+                    BorderRadius.circular(10),
+                onTap: () => _changeTravelTime(
+                  spot,
+                  isWalking: false,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 5,
+                    horizontal: 2,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.directions_car_outlined,
+                        size: 18,
+                        color: Colors.grey.shade700,
+                      ),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          carMinutes <= 0
+                              ? '자동차 계산 중'
+                              : '차 ${_durationText(carMinutes)}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: Colors.grey.shade500,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1411,8 +1481,18 @@ class _ItineraryScreenState
                       _changeDuration(spot);
                     }
 
-                    if (value == 'travel') {
-                      _changeTravelTime(spot);
+                    if (value == 'walking') {
+                      _changeTravelTime(
+                        spot,
+                        isWalking: true,
+                      );
+                    }
+
+                    if (value == 'car') {
+                      _changeTravelTime(
+                        spot,
+                        isWalking: false,
+                      );
                     }
 
                     if (value == 'route') {
@@ -1429,8 +1509,30 @@ class _ItineraryScreenState
                       child: Text('체류시간 변경'),
                     ),
                     PopupMenuItem(
-                      value: 'travel',
-                      child: Text('자동차 이동시간 직접 변경'),
+                      value: 'walking',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.directions_walk_outlined,
+                            size: 18,
+                          ),
+                          SizedBox(width: 8),
+                          Text('도보 이동시간 직접 변경'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'car',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.directions_car_outlined,
+                            size: 18,
+                          ),
+                          SizedBox(width: 8),
+                          Text('자동차 이동시간 직접 변경'),
+                        ],
+                      ),
                     ),
                     PopupMenuItem(
                       value: 'route',
@@ -1494,13 +1596,20 @@ class _ItineraryScreenState
                       '체류 ${_durationText(spot.durationMinutes)}',
                 ),
 
-                if (index > 0)
+                if (index > 0) ...[
                   _InfoChip(
                     icon:
                         Icons.directions_walk_outlined,
                     text:
-                        '이동 ${_durationText(spot.travelMinutesFromPrevious)}',
+                        '도보 ${_durationText(spot.travelMinutesFromPrevious)}',
                   ),
+                  _InfoChip(
+                    icon:
+                        Icons.directions_car_outlined,
+                    text:
+                        '자동차 ${_durationText(spot.carTravelMinutesFromPrevious)}',
+                  ),
+                ],
 
                 if (spot.snobScore != null)
                   _InfoChip(
