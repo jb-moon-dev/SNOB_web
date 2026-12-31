@@ -32842,7 +32842,7 @@ var $async$aYo=A.x(function(a,b){if(a===1)return A.t(b,r)
 for(;;)switch(s){case 0:if($.ae==null)A.b8J()
 $.ae.toString
 s=2
-return A.q(A.anB("f5c2a76b9629d32baa7816b9320e1453"),$async$aYo)
+return A.q(A.anB("62411923f1777b7b6b056bde95e80685","f5c2a76b9629d32baa7816b9320e1453"),$async$aYo)
 case 2:A.a7("\uce74\uce74\uc624 SDK \ucd08\uae30\ud654 \uc644\ub8cc")
 q=$.abN()
 q.a="62411923f1777b7b6b056bde95e80685"
@@ -34986,10 +34986,10 @@ for(s=a.ghC(a),s=s.gao(s);s.t();){r=s.gL(s)
 if(J.e(r.b,b))return r.a}return c},
 b5P(){return $.anA.b9()},
 anC(){return $.b_j.b9()},
-anB(a){var s=0,r=A.w(t.H),q,p
-var $async$anB=A.x(function(b,c){if(b===1)return A.t(c,r)
-for(;;)switch(s){case 0:$.bmj.b=a
-$.b_i.b=""
+anB(a,b){var s=0,r=A.w(t.H),q,p
+var $async$anB=A.x(function(c,d){if(c===1)return A.t(d,r)
+for(;;)switch(s){case 0:$.bmj.b=b
+$.b_i.b=a
 q=$.b_i.b9()
 q="kakao"+q
 $.bmi.b=q
@@ -35001,7 +35001,7 @@ $.bmk.b=q
 p=$.b_j
 s=2
 return A.q(A.atf(null,"2.0.1"),$async$anB)
-case 2:p.b=c
+case 2:p.b=d
 A.lN("[KakaoSdk.init] completed | loggingEnabled="+$.b5Q+" appKeyType=javascript",B.el)
 return A.u(null,r)}})
 return A.v($async$anB,r)},
