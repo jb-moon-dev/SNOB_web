@@ -523,7 +523,10 @@ class _MyPageScreenState extends State<MyPageScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                const Divider(
+                  height: 1,
+                  color: Color(0xFFE3EAE5),
+                ),
 
                 InkWell(
                   onTap: user == null
@@ -1135,34 +1138,58 @@ class _MyPageScreenState extends State<MyPageScreen> {
     required String title,
     required String value,
   }) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 21,
-          color: Colors.grey.shade600,
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: 18,
+        horizontal: 4,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 22,
+            color: _snobGreen,
+          ),
 
-        const SizedBox(width: 12),
+          const SizedBox(width: 14),
 
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
+          Expanded(
+            flex: 2,
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
 
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: user == null
+                    ? _snobGreen
+                    : const Color(0xFF69736C),
+              ),
+            ),
           ),
-        ),
-      ],
+
+          if (user == null) ...[
+            const SizedBox(width: 8),
+
+            const Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: _snobGreen,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
