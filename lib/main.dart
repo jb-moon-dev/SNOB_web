@@ -15,6 +15,7 @@ Future<void> main() async {
 
   await KakaoSdk.init(
     nativeAppKey: 'f5c2a76b9629d32baa7816b9320e1453',
+    javaScriptAppKey: '62411923f1777b7b6b056bde95e80685',
   );
 
   print('카카오 SDK 초기화 완료');
