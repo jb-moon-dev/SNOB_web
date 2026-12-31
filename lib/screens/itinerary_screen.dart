@@ -1911,6 +1911,7 @@ class _ItineraryScreenState
               ),
               textStyle: const TextStyle(
                 fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1936,6 +1937,7 @@ class _ItineraryScreenState
               ),
               textStyle: const TextStyle(
                 fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1961,6 +1963,7 @@ class _ItineraryScreenState
               ),
               textStyle: const TextStyle(
                 fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
