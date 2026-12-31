@@ -1745,6 +1745,10 @@ class _TravelRecordDetailScreenState
   Widget _buildDetails() {
     final record = widget.record;
 
+    final dayEntries = record.visitedPlacesByDay.entries
+        .where((entry) => entry.value.isNotEmpty)
+        .toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1758,90 +1762,88 @@ class _TravelRecordDetailScreenState
 
         const SizedBox(height: 24),
 
-        if (record.visitedPlaces.isEmpty)
-          const Text('방문한 여행지가 없습니다.')
-
-        else if (record.visitedPlacesByDay.isNotEmpty)
-          for (
-            final entry in
-                record.visitedPlacesByDay.entries
-          )
-            if (entry.value.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'DAY ${entry.key}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1F4A3A),
-                          ),
-                        ),
-
-                        const Spacer(),
-
-                        Text(
-                          '${entry.value.length}곳 방문',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF69736C),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    for (
-                      int i = 0;
-                      i < entry.value.length;
-                      i++
-                    )
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                        ),
-                        child: Text(
-                          '${i + 1}. ${entry.value[i]}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                          ),
+        if (dayEntries.isNotEmpty) ...[
+          for (final entry in dayEntries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        'DAY ${entry.key}',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1F4A3A),
                         ),
                       ),
 
-                    const SizedBox(height: 8),
+                      const Spacer(),
 
-                    const Divider(
-                      color: Color(0xFFE3EAE5),
+                      Text(
+                        '${entry.value.length}곳 방문',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF69736C),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  for (int i = 0;
+                      i < entry.value.length;
+                      i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        '${i + 1}. ${entry.value[i]}',
+                        style: const TextStyle(
+                          fontSize: 15,
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              )
 
-        else
-          for (
-            int i = 0;
-            i < record.visitedPlaces.length;
-            i++
-          )
+                  const SizedBox(height: 8),
+
+                  const Divider(
+                    color: Color(0xFFE3EAE5),
+                  ),
+                ],
+              ),
+            ),
+        ] else if (record.visitedPlaces.isNotEmpty) ...[
+          for (int i = 0;
+              i < record.visitedPlaces.length;
+              i++)
             Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: 10,
               ),
               child: Text(
                 '${i + 1}. ${record.visitedPlaces[i]}',
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(
+                  fontSize: 15,
+                ),
               ),
             ),
+        ] else
+          const Text(
+            '방문한 여행지가 없습니다.',
+            style: TextStyle(
+              color: Color(0xFF69736C),
+            ),
+          ),
       ],
     );
   }
+  
   Widget _buildDiary() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
