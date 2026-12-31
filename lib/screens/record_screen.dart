@@ -80,6 +80,7 @@ class RecordScreenState extends State<RecordScreen> {
     final record = _records[index];
 
     final updatedRecord = TripRecord(
+      visitedPlacesByDay: record.visitedPlacesByDay,
       regionName: record.regionName,
       startDate: record.startDate,
       endDate: record.endDate,
@@ -779,6 +780,7 @@ class _TravelRecordDetailScreenState
     bool showMessage = true,
   }) async {
     final updatedRecord = TripRecord(
+      visitedPlacesByDay: widget.record.visitedPlacesByDay,
       regionName: widget.record.regionName,
       startDate: widget.record.startDate,
       endDate: widget.record.endDate,
@@ -1754,10 +1756,74 @@ class _TravelRecordDetailScreenState
           ),
         ),
 
-        const SizedBox(height: 18),
+        const SizedBox(height: 24),
 
         if (record.visitedPlaces.isEmpty)
           const Text('방문한 여행지가 없습니다.')
+
+        else if (record.visitedPlacesByDay.isNotEmpty)
+          for (
+            final entry in
+                record.visitedPlacesByDay.entries
+          )
+            if (entry.value.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'DAY ${entry.key}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1F4A3A),
+                          ),
+                        ),
+
+                        const Spacer(),
+
+                        Text(
+                          '${entry.value.length}곳 방문',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF69736C),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    for (
+                      int i = 0;
+                      i < entry.value.length;
+                      i++
+                    )
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          '${i + 1}. ${entry.value[i]}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+
+                    const SizedBox(height: 8),
+
+                    const Divider(
+                      color: Color(0xFFE3EAE5),
+                    ),
+                  ],
+                ),
+              )
+
         else
           for (
             int i = 0;
@@ -1770,15 +1836,12 @@ class _TravelRecordDetailScreenState
               ),
               child: Text(
                 '${i + 1}. ${record.visitedPlaces[i]}',
-                style: const TextStyle(
-                  fontSize: 16,
-                ),
+                style: const TextStyle(fontSize: 16),
               ),
             ),
       ],
     );
   }
-
   Widget _buildDiary() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
