@@ -25,13 +25,16 @@ class _BottomNavigationState
   final GlobalKey<RecordScreenState> _recordScreenKey =
       GlobalKey<RecordScreenState>();
 
+  final GlobalKey<MyPageScreenState> _myPageScreenKey =
+      GlobalKey<MyPageScreenState>();
+
   late final List<Widget> _pages = [
     HomeScreen(
       onOpenRecords: () => _onItemTapped(1),
     ),
     RecordScreen(key: _recordScreenKey),
     const MapScreen(),
-    const MyPageScreen(),
+    MyPageScreen(key: _myPageScreenKey),
   ];
 
   void _onItemTapped(int index) {
@@ -41,6 +44,10 @@ class _BottomNavigationState
 
     if (index == 1) {
       _recordScreenKey.currentState?.loadRecords();
+    }
+
+    if (index == 3) {
+      _myPageScreenKey.currentState?.refreshData();
     }
   }
 
