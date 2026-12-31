@@ -863,117 +863,276 @@ class _TravelRecordDetailScreenState
   // 전체 사진 앨범
   // ============================================================
 
-  void _openAlbum(int initialIndex) {
+  Future<void> _openAlbum(
+    int initialIndex, {
+    bool fromGrid = false,
+  }) async {
     final photos = widget.record.photoPaths;
 
     if (photos.isEmpty) return;
 
     int index = initialIndex;
+    bool isBusy = false;
 
-    showDialog<void>(
+    final openGrid = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
+          builder: (context, setViewerState) {
+            final hasPhoto = photos.isNotEmpty;
+
+            final safeIndex = hasPhoto
+                ? index.clamp(0, photos.length - 1).toInt()
+                : 0;
+
             return Dialog(
-              insetPadding:
-                  const EdgeInsets.all(16),
-              child: ConstrainedBox(
-                constraints:
-                    const BoxConstraints(
-                  maxWidth: 900,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  height:
-                      MediaQuery.of(context)
-                              .size
-                              .height *
-                          0.78,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding:
-                            const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            Text(
-                              '${index + 1} / ${photos.length}',
-                              style: const TextStyle(
-                                fontWeight:
-                                    FontWeight.w700,
-                              ),
+              backgroundColor: const Color(0xFF171A18),
+              insetPadding: const EdgeInsets.all(16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: SizedBox(
+                width: 1000,
+                height:
+                    MediaQuery.of(context).size.height *
+                        0.82,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: '전체 보기',
+                            color: Colors.white,
+                            onPressed: isBusy
+                                ? null
+                                : () => Navigator.pop(
+                                      dialogContext,
+                                      true,
+                                    ),
+                            icon: const Icon(
+                              Icons.grid_view_rounded,
                             ),
-
-                            const Spacer(),
-
-                            IconButton(
-                              tooltip: '닫기',
-                              onPressed: () {
-                                Navigator.pop(
-                                  dialogContext,
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.close,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      Expanded(
-                        child: InteractiveViewer(
-                          key: ValueKey(index),
-                          child: _buildPhoto(
-                            photos[index],
-                            fit: BoxFit.contain,
                           ),
-                        ),
-                      ),
 
-                      Padding(
-                        padding:
-                            const EdgeInsets.all(12),
-                        child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
-                          children: [
-                            IconButton(
-                              tooltip: '이전 사진',
-                              onPressed: index > 0
-                                  ? () {
-                                      setDialogState(() {
-                                        index--;
-                                      });
+                          const Spacer(),
+
+                          Text(
+                            '${hasPhoto ? safeIndex + 1 : 0}'
+                            ' / ${photos.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                            ),
+                          ),
+
+                          const Spacer(),
+
+                          IconButton(
+                            tooltip: '사진 삭제',
+                            color: Colors.white,
+                            onPressed: isBusy || !hasPhoto
+                                ? null
+                                : () async {
+                                    final shouldDelete =
+                                        await showDialog<bool>(
+                                      context: context,
+                                      builder: (confirmContext) {
+                                        return AlertDialog(
+                                          title: const Text(
+                                            '이 사진을 삭제할까요?',
+                                          ),
+                                          content: const Text(
+                                            '여행 앨범에서 해당 사진이 삭제됩니다.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(
+                                                confirmContext,
+                                                false,
+                                              ),
+                                              child:
+                                                  const Text('취소'),
+                                            ),
+
+                                            FilledButton(
+                                              style:
+                                                  FilledButton.styleFrom(
+                                                backgroundColor:
+                                                    Colors.red.shade700,
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.pop(
+                                                confirmContext,
+                                                true,
+                                              ),
+                                              child:
+                                                  const Text('삭제'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+
+                                    if (shouldDelete != true ||
+                                        !dialogContext.mounted) {
+                                      return;
                                     }
-                                  : null,
-                              icon: const Icon(
-                                Icons.chevron_left,
-                              ),
+
+                                    setViewerState(() {
+                                      isBusy = true;
+                                    });
+
+                                    await _deleteAlbumPhoto(
+                                      safeIndex,
+                                    );
+
+                                    if (!dialogContext.mounted) {
+                                      return;
+                                    }
+
+                                    if (photos.isEmpty) {
+                                      Navigator.pop(dialogContext);
+                                      return;
+                                    }
+
+                                    setViewerState(() {
+                                      index = safeIndex.clamp(
+                                        0,
+                                        photos.length - 1,
+                                      ).toInt();
+
+                                      isBusy = false;
+                                    });
+                                  },
+                            icon: const Icon(
+                              Icons.delete_outline,
                             ),
+                          ),
 
-                            const SizedBox(width: 24),
+                          IconButton(
+                            tooltip: '닫기',
+                            color: Colors.white,
+                            onPressed: isBusy
+                                ? null
+                                : () => Navigator.pop(
+                                      dialogContext,
+                                    ),
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+                    ),
 
-                            IconButton(
-                              tooltip: '다음 사진',
-                              onPressed:
-                                  index < photos.length - 1
-                                      ? () {
-                                          setDialogState(() {
-                                            index++;
-                                          });
-                                        }
-                                      : null,
-                              icon: const Icon(
+                    Expanded(
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: '이전 사진',
+                            color: Colors.white,
+                            disabledColor: Colors.white24,
+                            onPressed: !isBusy &&
+                                    safeIndex > 0
+                                ? () {
+                                    setViewerState(() {
+                                      index--;
+                                    });
+                                  }
+                                : null,
+                            icon: const RotatedBox(
+                              quarterTurns: 2,
+                              child: Icon(
                                 Icons.chevron_right,
+                                size: 32,
                               ),
                             ),
-                          ],
+                          ),
+
+                          Expanded(
+                            child: hasPhoto
+                                ? InteractiveViewer(
+                                    key: ValueKey(
+                                      '${safeIndex}_${photos.length}',
+                                    ),
+                                    child: _buildPhoto(
+                                      photos[safeIndex],
+                                      fit: BoxFit.contain,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+
+                          IconButton(
+                            tooltip: '다음 사진',
+                            color: Colors.white,
+                            disabledColor: Colors.white24,
+                            onPressed: !isBusy &&
+                                    safeIndex < photos.length - 1
+                                ? () {
+                                    setViewerState(() {
+                                      index++;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(
+                              Icons.chevron_right,
+                              size: 32,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          disabledForegroundColor:
+                              Colors.white70,
+                        ),
+                        onPressed: isBusy ||
+                                !hasPhoto ||
+                                safeIndex == 0
+                            ? null
+                            : () async {
+                                final selected =
+                                    photos[safeIndex];
+
+                                setViewerState(() {
+                                  isBusy = true;
+                                });
+
+                                await _setCoverPhoto(safeIndex);
+
+                                if (!dialogContext.mounted) {
+                                  return;
+                                }
+
+                                setViewerState(() {
+                                  index = photos.indexOf(selected);
+
+                                  if (index < 0) index = 0;
+
+                                  isBusy = false;
+                                });
+                              },
+                        icon: Icon(
+                          safeIndex == 0
+                              ? Icons.star
+                              : Icons.star_border,
+                        ),
+                        label: Text(
+                          safeIndex == 0
+                              ? '현재 대표사진'
+                              : '대표사진으로 설정',
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -981,14 +1140,63 @@ class _TravelRecordDetailScreenState
         );
       },
     );
-  }
 
+    if (openGrid == true &&
+        !fromGrid &&
+        mounted &&
+        photos.isNotEmpty) {
+      await _openAllPhotos();
+    }
+  }
+  
   // ============================================================
   // 여행 사진 갤러리
   // ============================================================
 
   bool _isChangingPhotoOrder = false;
 
+  Future<bool> _deleteAlbumPhoto(int index) async {
+    final photos = widget.record.photoPaths;
+
+    if (_isChangingPhotoOrder ||
+        index < 0 ||
+        index >= photos.length) {
+      return false;
+    }
+
+    final removedPhoto = photos[index];
+
+    setState(() {
+      _isChangingPhotoOrder = true;
+      photos.removeAt(index);
+    });
+
+    try {
+      await _saveRecord(showMessage: false);
+      return true;
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          photos.insert(index, removedPhoto);
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('사진 삭제에 실패했습니다.'),
+          ),
+        );
+      }
+
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isChangingPhotoOrder = false;
+        });
+      }
+    }
+  }
+  
   Future<void> _setCoverPhoto(int index) async {
     await _changePhotoOrder(
       index,
@@ -1203,8 +1411,24 @@ class _TravelRecordDetailScreenState
                                 final tile =
                                     _buildAlbumPhotoTile(
                                   index,
-                                  onOpen: () =>
-                                      _openAlbum(index),
+                                  onOpen: () async {
+                                    await _openAlbum(
+                                      index,
+                                      fromGrid: true,
+                                    );
+
+                                    if (!dialogContext.mounted) {
+                                      return;
+                                    }
+
+                                    if (photos.isEmpty) {
+                                      Navigator.pop(
+                                        dialogContext,
+                                      );
+                                    } else {
+                                      setAlbumState(() {});
+                                    }
+                                  },
                                   onCover: () {
                                     updateOrder(
                                       _setCoverPhoto(index),
