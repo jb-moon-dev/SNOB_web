@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../../services/kakao_local_service.dart';
@@ -14,14 +15,11 @@ class PlaceSearchSheet extends StatefulWidget {
 
 class _PlaceSearchSheetState
     extends State<PlaceSearchSheet> {
-  final _controller =
-      TextEditingController();
+  final _controller = TextEditingController();
 
-  final _service =
-      KakaoLocalService();
+  final _service = KakaoLocalService();
 
-  final _focusNode =
-      FocusNode();
+  final _focusNode = FocusNode();
 
   List<KakaoPlace> _results = [];
 
@@ -33,15 +31,16 @@ class _PlaceSearchSheetState
     super.initState();
 
     _controller.addListener(() {
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
   }
 
   Future<void> _search() async {
-    final query =
-        _controller.text.trim();
+    final query = _controller.text.trim();
 
-    if (query.isEmpty) {
+    if (query.isEmpty || _loading) {
       return;
     }
 
@@ -50,11 +49,11 @@ class _PlaceSearchSheetState
     setState(() {
       _loading = true;
       _error = null;
+      _results = [];
     });
 
     try {
-      final results =
-          await _service.searchPlaces(
+      final results = await _service.searchPlaces(
         query,
       );
 
@@ -75,11 +74,15 @@ class _PlaceSearchSheetState
     } catch (e) {
       if (!mounted) return;
 
+      debugPrint(
+        '[Place Search] 검색 실패: $e',
+      );
+
       setState(() {
         _loading = false;
-        _error =
-            '장소 검색에 실패했어요.\n'
-            'Kakao API 설정을 확인해주세요.';
+        _error = e
+            .toString()
+            .replaceFirst('Exception: ', '');
       });
     }
   }
@@ -98,8 +101,7 @@ class _PlaceSearchSheetState
   ) {
     return SafeArea(
       child: Padding(
-        padding:
-            const EdgeInsets.only(
+        padding: const EdgeInsets.only(
           top: 8,
         ),
         child: Column(
@@ -109,8 +111,7 @@ class _PlaceSearchSheetState
             // --------------------------------------------------
 
             Padding(
-              padding:
-                  const EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 20,
                 8,
                 20,
@@ -123,19 +124,15 @@ class _PlaceSearchSheetState
                       '장소 검색',
                       style: TextStyle(
                         fontSize: 22,
-                        fontWeight:
-                            FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   IconButton(
                     onPressed: () {
-                      Navigator.pop(
-                        context,
-                      );
+                      Navigator.pop(context);
                     },
-                    icon:
-                        const Icon(
+                    icon: const Icon(
                       Icons.close,
                     ),
                   ),
@@ -148,59 +145,39 @@ class _PlaceSearchSheetState
             // --------------------------------------------------
 
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 horizontal: 20,
               ),
               child: TextField(
-                controller:
-                    _controller,
-                focusNode:
-                    _focusNode,
+                controller: _controller,
+                focusNode: _focusNode,
                 autofocus: true,
-                textInputAction:
-                    TextInputAction.search,
-                onSubmitted: (_) =>
-                    _search(),
-                decoration:
-                    InputDecoration(
-                  hintText:
-                      '장소명을 검색하세요',
-                  prefixIcon:
-                      const Icon(
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _search(),
+                decoration: InputDecoration(
+                  hintText: '장소명을 검색하세요',
+                  prefixIcon: const Icon(
                     Icons.search,
                   ),
-                  suffixIcon:
-                      _controller
-                              .text
-                              .isEmpty
-                          ? null
-                          : IconButton(
-                              onPressed: () {
-                                _controller
-                                    .clear();
+                  suffixIcon: _controller.text.isEmpty
+                      ? null
+                      : IconButton(
+                          onPressed: () {
+                            _controller.clear();
 
-                                setState(() {
-                                  _results =
-                                      [];
-                                  _error =
-                                      null;
-                                });
+                            setState(() {
+                              _results = [];
+                              _error = null;
+                            });
 
-                                _focusNode
-                                    .requestFocus();
-                              },
-                              icon:
-                                  const Icon(
-                                Icons
-                                    .clear,
-                              ),
-                            ),
-                  border:
-                      OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius
-                            .circular(
+                            _focusNode.requestFocus();
+                          },
+                          icon: const Icon(
+                            Icons.clear,
+                          ),
+                        ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(
                       16,
                     ),
                   ),
@@ -218,37 +195,27 @@ class _PlaceSearchSheetState
             // --------------------------------------------------
 
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 horizontal: 20,
               ),
               child: SizedBox(
-                width:
-                    double.infinity,
-                child:
-                    FilledButton.icon(
-                  onPressed:
-                      _loading
-                          ? null
-                          : _search,
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _loading ? null : _search,
                   icon: _loading
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child:
-                              CircularProgressIndicator(
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color:
-                                Colors.white,
+                            color: Colors.white,
                           ),
                         )
                       : const Icon(
                           Icons.search,
                         ),
                   label: Text(
-                    _loading
-                        ? '검색 중...'
-                        : '장소 검색',
+                    _loading ? '검색 중...' : '장소 검색',
                   ),
                 ),
               ),
@@ -264,17 +231,14 @@ class _PlaceSearchSheetState
 
             if (_error != null)
               Padding(
-                padding:
-                    const EdgeInsets.all(
+                padding: const EdgeInsets.all(
                   24,
                 ),
                 child: Text(
                   _error!,
-                  textAlign:
-                      TextAlign.center,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors
-                        .grey.shade600,
+                    color: Colors.grey.shade600,
                     height: 1.5,
                   ),
                 ),
@@ -285,26 +249,20 @@ class _PlaceSearchSheetState
             // --------------------------------------------------
 
             Expanded(
-              child:
-                  ListView.separated(
-                padding:
-                    const EdgeInsets.fromLTRB(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
                   20,
                   8,
                   20,
                   30,
                 ),
-                itemCount:
-                    _results.length,
-                separatorBuilder:
-                    (_, __) =>
-                        const SizedBox(
+                itemCount: _results.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(
                   height: 8,
                 ),
-                itemBuilder:
-                    (context, index) {
-                  final place =
-                      _results[index];
+                itemBuilder: (context, index) {
+                  final place = _results[index];
 
                   return _PlaceResultTile(
                     place: place,
@@ -325,8 +283,7 @@ class _PlaceSearchSheetState
   }
 }
 
-class _PlaceResultTile
-    extends StatelessWidget {
+class _PlaceResultTile extends StatelessWidget {
   final KakaoPlace place;
   final VoidCallback onTap;
 
@@ -341,58 +298,40 @@ class _PlaceResultTile
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius:
-          BorderRadius.circular(
+      borderRadius: BorderRadius.circular(
         18,
       ),
       child: Container(
-        padding:
-            const EdgeInsets.all(
+        padding: const EdgeInsets.all(
           16,
         ),
-        decoration:
-            BoxDecoration(
+        decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius:
-              BorderRadius.circular(
+          borderRadius: BorderRadius.circular(
             18,
           ),
           border: Border.all(
-            color:
-                Colors.grey.shade200,
+            color: Colors.grey.shade200,
           ),
         ),
         child: Row(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 44,
               height: 44,
-              decoration:
-                  BoxDecoration(
-                color: Theme.of(
-                  context,
-                )
+              decoration: BoxDecoration(
+                color: Theme.of(context)
                     .colorScheme
                     .primary
-                    .withOpacity(
-                      0.09,
-                    ),
-                borderRadius:
-                    BorderRadius
-                        .circular(
+                    .withOpacity(0.09),
+                borderRadius: BorderRadius.circular(
                   14,
                 ),
               ),
               child: Icon(
-                Icons
-                    .location_on_outlined,
-                color: Theme.of(
-                  context,
-                )
-                    .colorScheme
-                    .primary,
+                Icons.location_on_outlined,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(
@@ -400,42 +339,29 @@ class _PlaceResultTile
             ),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment
-                        .start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     place.name,
                     maxLines: 2,
-                    overflow:
-                        TextOverflow
-                            .ellipsis,
-                    style:
-                        const TextStyle(
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       fontSize: 16,
-                      fontWeight:
-                          FontWeight.bold,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
 
-                  if (place
-                          .categoryName !=
-                      null) ...[
+                  if (place.categoryName != null) ...[
                     const SizedBox(
                       height: 4,
                     ),
                     Text(
-                      place
-                          .categoryName!,
+                      place.categoryName!,
                       maxLines: 1,
-                      overflow:
-                          TextOverflow
-                              .ellipsis,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors
-                            .grey
-                            .shade600,
+                        color: Colors.grey.shade600,
                       ),
                     ),
                   ],
@@ -447,13 +373,10 @@ class _PlaceResultTile
                   Text(
                     place.displayAddress,
                     maxLines: 2,
-                    overflow:
-                        TextOverflow
-                            .ellipsis,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors
-                          .grey.shade600,
+                      color: Colors.grey.shade600,
                       height: 1.35,
                     ),
                   ),
@@ -465,11 +388,9 @@ class _PlaceResultTile
                   Row(
                     children: [
                       Icon(
-                        Icons
-                            .gps_fixed,
+                        Icons.gps_fixed,
                         size: 12,
-                        color: Colors
-                            .grey.shade500,
+                        color: Colors.grey.shade500,
                       ),
                       const SizedBox(
                         width: 4,
@@ -477,12 +398,9 @@ class _PlaceResultTile
                       Text(
                         '${place.latitude.toStringAsFixed(5)}, '
                         '${place.longitude.toStringAsFixed(5)}',
-                        style:
-                            TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
-                          color: Colors
-                              .grey
-                              .shade500,
+                          color: Colors.grey.shade500,
                         ),
                       ),
                     ],
@@ -494,8 +412,7 @@ class _PlaceResultTile
               width: 8,
             ),
             const Icon(
-              Icons
-                  .chevron_right,
+              Icons.chevron_right,
               color: Colors.grey,
             ),
           ],
