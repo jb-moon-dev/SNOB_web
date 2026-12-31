@@ -405,6 +405,7 @@ class _ItineraryScreenState
       MaterialPageRoute(
         builder: (_) => CourseResultScreen(
           regionName: travelPlan.regionName,
+          existingPlan: travelPlan,
         ),
       ),
     );
