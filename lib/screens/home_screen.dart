@@ -645,21 +645,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  PopupMenuButton<String>(
-                    tooltip: '여행 일정 관리',
-                    onSelected: (value) {
-                      if (value == 'delete') {
-                        _deleteTravelPlan();
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(
-                          '여행 일정 삭제',
-                        ),
-                      ),
-                    ],
+                  IconButton(
+                    tooltip: '여행 일정 삭제',
+                    onPressed: _deleteTravelPlan,
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 22,
+                      color: secondaryText,
+                    ),
                   ),
                 ],
               ),
@@ -697,10 +690,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                     selectedIndex - 1,
                                   );
                                 },
-                                icon: const Icon(
-                                  Icons.chevron_left,
-                                  size: 30,
-                                  color: snobGreen,
+                                icon: Transform.translate(
+                                  offset: const Offset(-8, 0),
+                                  child: const Icon(
+                                    Icons.chevron_left,
+                                    size: 30,
+                                    color: snobGreen,
+                                  ),
                                 ),
                               )
                             : null,
