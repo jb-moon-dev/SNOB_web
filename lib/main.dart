@@ -1042,10 +1042,7 @@ class _StartScreenState extends State<StartScreen> {
             return const BottomNavigation();
           }
 
-          return OnboardingScreen(
-            startAtLogin:
-                code != null && code.isNotEmpty,
-          );
+          return const OnboardingScreen();
         },
       ),
     );
