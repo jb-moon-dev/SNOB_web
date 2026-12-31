@@ -1142,23 +1142,6 @@ class _TravelRecordDetailScreenState
                     ),
                   );
                 },
-                  return InkWell(
-                    onTap: () =>
-                        _openAlbum(index),
-                    child: ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(6),
-                      child: SizedBox(
-                        width: 100,
-                        height: 100,
-                        child:
-                            _buildPhoto(
-                          photos[index],
-                        ),
-                      ),
-                    ),
-                  );
-                },
               ),
             ),
         ],
