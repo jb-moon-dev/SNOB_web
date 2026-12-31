@@ -987,56 +987,352 @@ class _TravelRecordDetailScreenState
   // 여행 사진 갤러리
   // ============================================================
 
+  bool _isChangingPhotoOrder = false;
+
   Future<void> _setCoverPhoto(int index) async {
+    await _changePhotoOrder(
+      index,
+      0,
+      allowCoverChange: true,
+    );
+  }
+
+  Future<void> _changePhotoOrder(
+    int from,
+    int to, {
+    bool allowCoverChange = false,
+  }) async {
     final photos = widget.record.photoPaths;
 
-    if (index <= 0 || index >= photos.length) {
+    if (_isChangingPhotoOrder ||
+        from <= 0 ||
+        from >= photos.length ||
+        to < 0 ||
+        to >= photos.length ||
+        from == to ||
+        (to == 0 && !allowCoverChange)) {
       return;
     }
 
+    final previousOrder = List<String>.from(photos);
+
     setState(() {
-      final selectedPhoto = photos.removeAt(index);
-      photos.insert(0, selectedPhoto);
+      _isChangingPhotoOrder = true;
+
+      final photo = photos.removeAt(from);
+      photos.insert(to, photo);
     });
 
-    await _saveRecord(
-      showMessage: false,
+    try {
+      await _saveRecord(showMessage: false);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          photos
+            ..clear()
+            ..addAll(previousOrder);
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('사진 순서를 저장하지 못했습니다.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isChangingPhotoOrder = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildAlbumPhotoTile(
+    int index, {
+    required VoidCallback onOpen,
+    required VoidCallback onCover,
+  }) {
+    final photos = widget.record.photoPaths;
+    final isCover = index == 0;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        InkWell(
+          onTap: onOpen,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: _buildPhoto(photos[index]),
+          ),
+        ),
+
+        Positioned(
+          top: 6,
+          right: 6,
+          child: Material(
+            color: isCover
+                ? const Color(0xFF1F4A3A)
+                : Colors.white,
+            shape: const CircleBorder(),
+            child: SizedBox(
+              width: 32,
+              height: 32,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: isCover
+                    ? '현재 대표사진'
+                    : '대표사진으로 설정',
+                onPressed: isCover ||
+                        _isChangingPhotoOrder
+                    ? null
+                    : onCover,
+                icon: Icon(
+                  isCover
+                      ? Icons.star
+                      : Icons.star_border,
+                  size: 18,
+                  color: isCover
+                      ? Colors.white
+                      : const Color(0xFF1F4A3A),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
+  }
+
+  Future<void> _openAllPhotos() async {
+    final photos = widget.record.photoPaths;
+
+    if (photos.isEmpty) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setAlbumState) {
+
+            Future<void> updateOrder(
+              Future<void> operation,
+            ) async {
+              setAlbumState(() {});
+
+              await operation;
+
+              if (dialogContext.mounted) {
+                setAlbumState(() {});
+              }
+            }
+
+            return Dialog(
+              backgroundColor: Colors.white,
+              insetPadding:
+                  const EdgeInsets.all(20),
+              shape: RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.circular(16),
+              ),
+              child: SizedBox(
+                width: 900,
+                height:
+                    MediaQuery.of(context).size.height *
+                        0.8,
+
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '여행 앨범 · ${photos.length}장',
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+
+                          IconButton(
+                            tooltip: '닫기',
+                            onPressed: () =>
+                                Navigator.pop(dialogContext),
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+
+                      const Text(
+                        '대표사진을 제외한 사진은 드래그하여 순서를 변경할 수 있어요.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF69736C),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns =
+                                constraints.maxWidth >= 700
+                                    ? 4
+                                    : constraints.maxWidth >= 450
+                                        ? 3
+                                        : 2;
+
+                            return GridView.builder(
+                              itemCount: photos.length,
+
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1,
+                              ),
+
+                              itemBuilder: (context, index) {
+                                final tile =
+                                    _buildAlbumPhotoTile(
+                                  index,
+                                  onOpen: () =>
+                                      _openAlbum(index),
+                                  onCover: () {
+                                    updateOrder(
+                                      _setCoverPhoto(index),
+                                    );
+                                  },
+                                );
+
+                                if (index == 0) {
+                                  return tile;
+                                }
+
+                                return DragTarget<int>(
+                                  onWillAcceptWithDetails:
+                                      (details) {
+                                    return
+                                        !_isChangingPhotoOrder &&
+                                        details.data > 0 &&
+                                        details.data != index;
+                                  },
+
+                                  onAcceptWithDetails:
+                                      (details) {
+                                    updateOrder(
+                                      _changePhotoOrder(
+                                        details.data,
+                                        index,
+                                      ),
+                                    );
+                                  },
+
+                                  builder: (
+                                    context,
+                                    candidateData,
+                                    rejectedData,
+                                  ) {
+                                    final feedback = Material(
+                                      color: Colors.transparent,
+                                      child: SizedBox(
+                                        width: 120,
+                                        height: 120,
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          child: _buildPhoto(
+                                            photos[index],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+
+                                    final draggable =
+                                        Draggable<int>(
+                                      data: index,
+                                      maxSimultaneousDrags:
+                                          _isChangingPhotoOrder
+                                              ? 0
+                                              : 1,
+                                      feedback: feedback,
+                                      childWhenDragging:
+                                          Opacity(
+                                        opacity: 0.3,
+                                        child: tile,
+                                      ),
+                                      child: tile,
+                                    );
+
+                                    return Container(
+                                      foregroundDecoration:
+                                          candidateData.isNotEmpty
+                                              ? BoxDecoration(
+                                                  border:
+                                                      Border.all(
+                                                    color:
+                                                        const Color(0xFF1F4A3A),
+                                                    width: 3,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                )
+                                              : null,
+                                      child: draggable,
+                                    );
+                                  },
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (mounted) {
+      setState(() {});
+    }
   }
   
   Widget _buildAlbum() {
     final photos = widget.record.photoPaths;
 
+    final previewCount =
+        photos.length > 5 ? 5 : photos.length;
+
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 12,
-          crossAxisAlignment:
-              WrapCrossAlignment.center,
+        Row(
           children: [
-            Text(
-              '여행 앨범 · ${photos.length}장',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                '여행 앨범 · ${photos.length}장',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
 
-            OutlinedButton.icon(
-              onPressed: _addPhoto,
-              icon: const Icon(
-                Icons.add_a_photo_outlined,
-                size: 18,
-              ),
-              label: const Text('사진 추가'),
-            ),
-            
             if (photos.isNotEmpty)
               TextButton(
-                onPressed: () => _openAlbum(0),
+                onPressed: _openAllPhotos,
                 child: const Text('전체 보기'),
               ),
           ],
@@ -1044,107 +1340,64 @@ class _TravelRecordDetailScreenState
 
         const SizedBox(height: 18),
 
-        if (photos.isEmpty)
-          Container(
-            width: double.infinity,
-            height: 240,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8EDE8),
-              borderRadius:
-                  BorderRadius.circular(8),
-            ),
-            child: const Text(
-              '여행 사진을 추가해 보세요.',
-            ),
-          )
-        else ...[
-          InkWell(
-            onTap: () => _openAlbum(0),
-            borderRadius:
-                BorderRadius.circular(8),
-            child: ClipRRect(
-              borderRadius:
-                  BorderRadius.circular(8),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: _buildPhoto(
-                  photos.first,
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return GridView.builder(
+              shrinkWrap: true,
+              primary: false,
+              padding: EdgeInsets.zero,
+              physics:
+                  const NeverScrollableScrollPhysics(),
+
+              gridDelegate:
+                  SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount:
+                    constraints.maxWidth >= 450 ? 3 : 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 4 / 3,
               ),
-            ),
-          ),
 
-          const SizedBox(height: 12),
+              itemCount: previewCount + 1,
 
-          if (photos.length > 1)
-            SizedBox(
-              height: 100,
-              child: ListView.separated(
-                scrollDirection:
-                    Axis.horizontal,
-                itemCount: photos.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final isCover = index == 0;
-
-                  return SizedBox(
-                    width: 100,
-                    height: 100,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        InkWell(
-                          onTap: () =>
-                              _openAlbum(index),
-                          child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(6),
-                            child: _buildPhoto(
-                              photos[index],
-                            ),
+              itemBuilder: (context, index) {
+                if (index == previewCount) {
+                  return Material(
+                    color: const Color(0xFFEAF2EC),
+                    borderRadius:
+                        BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius:
+                          BorderRadius.circular(10),
+                      onTap: _addPhoto,
+                      child: const Column(
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.add,
+                            size: 28,
+                            color: Color(0xFF1F4A3A),
                           ),
-                        ),
 
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Material(
-                            color: isCover
-                                ? const Color(0xFF1F4A3A)
-                                : Colors.white,
-                            shape: const CircleBorder(),
-                            child: SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: IconButton(
-                                padding: EdgeInsets.zero,
-                                tooltip: isCover
-                                    ? '현재 대표사진'
-                                    : '대표사진으로 설정',
-                                onPressed: () =>
-                                    _setCoverPhoto(index),
-                                icon: Icon(
-                                  isCover
-                                      ? Icons.star
-                                      : Icons.star_border,
-                                  size: 20,
-                                  color: isCover
-                                      ? Colors.white
-                                      : const Color(0xFF1F4A3A),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                          SizedBox(height: 8),
+
+                          Text('사진 추가'),
+                        ],
+                      ),
                     ),
                   );
-                },
-              ),
-            ),
-        ],
+                }
+
+                return _buildAlbumPhotoTile(
+                  index,
+                  onOpen: () => _openAlbum(index),
+                  onCover: () => _setCoverPhoto(index),
+                );
+              },
+            );
+          },
+        ),
       ],
     );
   }
@@ -1157,8 +1410,7 @@ class _TravelRecordDetailScreenState
     final record = widget.record;
 
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
           '방문한 여행지',
@@ -1189,13 +1441,14 @@ class _TravelRecordDetailScreenState
                 ),
               ),
             ),
+      ],
+    );
+  }
 
-        const SizedBox(height: 20),
-
-        const Divider(),
-
-        const SizedBox(height: 24),
-
+  Widget _buildDiary() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         const Text(
           '여행 일기',
           style: TextStyle(
@@ -1209,11 +1462,16 @@ class _TravelRecordDetailScreenState
         TextField(
           controller: _diaryController,
           maxLines: 8,
-          decoration: const InputDecoration(
-            hintText:
-                '여행에서 느낀 점을 기록해 보세요.',
+          decoration: InputDecoration(
+            hintText: '여행에서 느낀 점을 기록해 보세요.',
             filled: true,
             fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFDCE3DE),
+              ),
+            ),
           ),
         ),
 
@@ -1322,7 +1580,17 @@ class _TravelRecordDetailScreenState
                         children: [
                           Expanded(
                             flex: 5,
-                            child: _buildAlbum(),
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
+                              children: [
+                                _buildAlbum(),
+
+                                const SizedBox(height: 32),
+
+                                _buildDiary(),
+                              ],
+                            ),
                           ),
 
                           const SizedBox(width: 48),
@@ -1335,6 +1603,10 @@ class _TravelRecordDetailScreenState
                       )
                     else ...[
                       _buildAlbum(),
+
+                      const SizedBox(height: 36),
+
+                      _buildDiary(),
 
                       const SizedBox(height: 36),
 
