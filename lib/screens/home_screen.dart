@@ -691,7 +691,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   );
                                 },
                                 icon: Transform.translate(
-                                  offset: const Offset(-8, 0),
+                                  offset: const Offset(-16, 0),
                                   child: const Icon(
                                     Icons.chevron_left,
                                     size: 30,
