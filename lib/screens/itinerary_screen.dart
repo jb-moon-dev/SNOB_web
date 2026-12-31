@@ -291,15 +291,17 @@ class _ItineraryScreenState
         }
 
         // 사용자가 직접 설정한 도보 시간은 유지한다.
-        // 자동차 시간은 별도로 갱신한다.
+        // 자동차 시간도 사용자가 직접 설정했다면 유지한다.
         spots[i] = current.copyWith(
           travelMinutesFromPrevious:
               current.isTravelTimeManuallySet
                   ? current.travelMinutesFromPrevious
                   : walkingMinutes,
           carTravelMinutesFromPrevious:
-              carMinutes ??
-                  current.carTravelMinutesFromPrevious,
+              current.isCarTravelTimeManuallySet
+                  ? current.carTravelMinutesFromPrevious
+                  : carMinutes ??
+                      current.carTravelMinutesFromPrevious,
         );
       }
 
@@ -331,6 +333,8 @@ class _ItineraryScreenState
               currentDay.spots[0].copyWith(
             travelMinutesFromPrevious: 0,
             carTravelMinutesFromPrevious: 0,
+            isTravelTimeManuallySet: false,
+            isCarTravelTimeManuallySet: false,
           );
         }
 
@@ -511,6 +515,7 @@ class _ItineraryScreenState
       carTravelMinutesFromPrevious:
           isFirst ? 0 : 0,
       isTravelTimeManuallySet: false,
+      isCarTravelTimeManuallySet: false,
     );
 
     setState(() {
@@ -570,7 +575,7 @@ class _ItineraryScreenState
   }
 
   // ============================================================
-  // 이동시간 수동 변경
+  // 자동차 이동시간 수동 변경
   // ============================================================
 
   Future<void> _changeTravelTime(
@@ -612,7 +617,7 @@ class _ItineraryScreenState
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '이동 시간 직접 설정',
+                      '자동차 이동시간 직접 설정',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
@@ -623,12 +628,12 @@ class _ItineraryScreenState
                 ...options.map(
                   (minutes) {
                     final isSelected =
-                        spot.travelMinutesFromPrevious ==
+                        spot.carTravelMinutesFromPrevious ==
                             minutes;
 
                     return ListTile(
                       leading: Icon(
-                        Icons.directions_walk_outlined,
+                        Icons.directions_car_outlined,
                         color: isSelected
                             ? Theme.of(context)
                                 .colorScheme
@@ -693,9 +698,8 @@ class _ItineraryScreenState
 
       currentDay.spots[index] =
           currentDay.spots[index].copyWith(
-        travelMinutesFromPrevious:
-            selected,
-        isTravelTimeManuallySet: true,
+        carTravelMinutesFromPrevious: selected,
+        isCarTravelTimeManuallySet: true,
       );
 
       _recalculateTimes();
@@ -838,6 +842,7 @@ class _ItineraryScreenState
           travelMinutesFromPrevious: 0,
           carTravelMinutesFromPrevious: 0,
           isTravelTimeManuallySet: false,
+          isCarTravelTimeManuallySet: false,
         );
 
         _recalculateTimes();
@@ -882,6 +887,7 @@ class _ItineraryScreenState
           travelMinutesFromPrevious: 0,
           carTravelMinutesFromPrevious: 0,
           isTravelTimeManuallySet: false,
+          isCarTravelTimeManuallySet: false,
         );
       }
 
@@ -1424,7 +1430,7 @@ class _ItineraryScreenState
                     ),
                     PopupMenuItem(
                       value: 'travel',
-                      child: Text('이동시간 직접 변경'),
+                      child: Text('자동차 이동시간 직접 변경'),
                     ),
                     PopupMenuItem(
                       value: 'route',
