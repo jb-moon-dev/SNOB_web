@@ -57,6 +57,9 @@ class TravelSpot {
   /// 도보 이동시간을 사용자가 직접 설정했는지 여부
   final bool isTravelTimeManuallySet;
 
+  /// 자동차 이동시간을 사용자가 직접 설정했는지 여부
+  final bool isCarTravelTimeManuallySet;
+
   const TravelSpot({
     required this.name,
     this.category,
@@ -73,6 +76,7 @@ class TravelSpot {
     this.travelMinutesFromPrevious = 0,
     this.carTravelMinutesFromPrevious = 0,
     this.isTravelTimeManuallySet = false,
+    this.isCarTravelTimeManuallySet = false,
   });
 
   // ============================================================
@@ -95,6 +99,7 @@ class TravelSpot {
     int? travelMinutesFromPrevious,
     int? carTravelMinutesFromPrevious,
     bool? isTravelTimeManuallySet,
+    bool? isCarTravelTimeManuallySet,
   }) {
     return TravelSpot(
       name: name ?? this.name,
@@ -118,6 +123,9 @@ class TravelSpot {
       isTravelTimeManuallySet:
           isTravelTimeManuallySet ??
               this.isTravelTimeManuallySet,
+      isCarTravelTimeManuallySet:
+          isCarTravelTimeManuallySet ??
+              this.isCarTravelTimeManuallySet,
     );
   }
 
@@ -149,6 +157,8 @@ class TravelSpot {
           carTravelMinutesFromPrevious,
       'isTravelTimeManuallySet':
           isTravelTimeManuallySet,
+      'isCarTravelTimeManuallySet':
+          isCarTravelTimeManuallySet,
     };
   }
 
@@ -199,6 +209,10 @@ class TravelSpot {
 
       isTravelTimeManuallySet:
           json['isTravelTimeManuallySet'] as bool? ??
+              false,
+
+      isCarTravelTimeManuallySet:
+          json['isCarTravelTimeManuallySet'] as bool? ??
               false,
     );
   }
