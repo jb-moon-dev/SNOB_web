@@ -474,6 +474,21 @@ class _ItineraryScreenState
                 .map((day) => day.day)
                 .toList(),
             initialDayIndex: selectedDayIndex,
+
+            initialAddedPlaceIds: travelPlan.days
+                .expand((day) => day.spots)
+                .map((spot) => spot.kakaoPlaceId)
+                .whereType<String>()
+                .toSet(),
+
+            initialAddedPlaceNames: travelPlan.days
+                .expand((day) => day.spots)
+                .where((spot) =>
+                    spot.kakaoPlaceId == null ||
+                    spot.kakaoPlaceId.toString().isEmpty)
+                .map((spot) => spot.name.trim())
+                .toSet(),
+
             onAddPlace: _addKakaoPlace,
           ),
         ),
