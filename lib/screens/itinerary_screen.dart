@@ -1525,7 +1525,7 @@ class _ItineraryScreenState
             0,
             4,
             0,
-            160,
+            0,
           ),
           buildDefaultDragHandles: false,
           itemCount: currentDay.spots.length,
@@ -1821,14 +1821,10 @@ class _ItineraryScreenState
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: 24,
+        vertical: 16,
       ),
       child: Column(
         children: [
-          const Divider(),
-
-          const SizedBox(height: 20),
-
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth >= 650) {
