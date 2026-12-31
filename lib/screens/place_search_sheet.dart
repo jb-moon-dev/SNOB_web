@@ -33,6 +33,7 @@ class _PlaceSearchSheetState
   final _service = KakaoLocalService();
 
   List<KakaoPlace> _results = [];
+  final Set<String> _addedPlaceIds = {};
 
   KakaoPlace? _selectedPlace;
 
@@ -146,6 +147,8 @@ class _PlaceSearchSheetState
         if (error != null) {
           _addError = error;
         } else {
+          _addedPlaceIds.add(place.id.toString());
+
           _success =
               '${place.name} · '
               '${widget.dayNumbers[dayIndex]}일차에 추가됐어요.';
@@ -194,43 +197,48 @@ class _PlaceSearchSheetState
               focusNode: _focusNode,
               autofocus: true,
               enabled: !_loading && !_adding,
+              textAlignVertical: TextAlignVertical.center,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _search(),
-              decoration: InputDecoration(
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.4,
+              ),
+              decoration: const InputDecoration(
                 hintText: '장소명을 검색하세요',
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 filled: false,
-                isDense: true,
+                isCollapsed: true,
                 contentPadding: EdgeInsets.zero,
-                suffixIcon: _controller.text.isEmpty
-                    ? null
-                    : IconButton(
-                        onPressed: _loading || _adding
-                            ? null
-                            : () {
-                                _controller.clear();
-
-                                setState(() {
-                                  _results = [];
-                                  _selectedPlace = null;
-                                  _error = null;
-                                  _addError = null;
-                                  _success = null;
-                                });
-
-                                _focusNode.requestFocus();
-                              },
-                        icon: const Icon(
-                          Icons.close,
-                          size: 18,
-                        ),
-                      ),
               ),
             ),
           ),
 
+          if (_controller.text.isNotEmpty)
+            IconButton(
+              onPressed: _loading || _adding
+                  ? null
+                  : () {
+                      _controller.clear();
+
+                      setState(() {
+                        _results = [];
+                        _selectedPlace = null;
+                        _error = null;
+                        _addError = null;
+                        _success = null;
+                      });
+
+                      _focusNode.requestFocus();
+                    },
+              icon: const Icon(
+                Icons.close,
+                size: 18,
+              ),
+            ),
+          
           SizedBox(
             height: 38,
             width: 76,
@@ -363,7 +371,11 @@ class _PlaceSearchSheetState
                   const SizedBox(width: 12),
 
                   Icon(
-                    selected ? Icons.check : Icons.add,
+                    _addedPlaceIds.contains(
+                      place.id.toString(),
+                    )
+                        ? Icons.check
+                        : Icons.add,
                     color: green,
                     size: 21,
                   ),
