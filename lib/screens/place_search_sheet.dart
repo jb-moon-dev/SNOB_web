@@ -5,6 +5,8 @@ import '../../../services/kakao_local_service.dart';
 class PlaceSearchSheet extends StatefulWidget {
   final List<int> dayNumbers;
   final int initialDayIndex;
+  final Set<String> initialAddedPlaceIds;
+  final Set<String> initialAddedPlaceNames;
   final Future<String?> Function(
     KakaoPlace,
     int,
@@ -14,6 +16,8 @@ class PlaceSearchSheet extends StatefulWidget {
     super.key,
     this.dayNumbers = const [1],
     this.initialDayIndex = 0,
+    this.initialAddedPlaceIds = const {},
+    this.initialAddedPlaceNames = const {},
     this.onAddPlace,
   });
 
@@ -49,6 +53,9 @@ class _PlaceSearchSheetState
   @override
   void initState() {
     super.initState();
+    _addedPlaceIds.addAll(
+      widget.initialAddedPlaceIds,
+    );
 
     _selectedDayIndex =
         widget.initialDayIndex >= 0 &&
@@ -192,26 +199,29 @@ class _PlaceSearchSheetState
           const SizedBox(width: 10),
 
           Expanded(
-            child: TextField(
-              controller: _controller,
-              focusNode: _focusNode,
-              autofocus: true,
-              enabled: !_loading && !_adding,
-              textAlignVertical: TextAlignVertical.center,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.4,
-              ),
-              decoration: const InputDecoration(
-                hintText: '장소명을 검색하세요',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                isCollapsed: true,
-                contentPadding: EdgeInsets.zero,
+            child: Transform.translate(
+              offset: const Offset(0, -4),
+              child: TextField(
+                controller: _controller,
+                focusNode: _focusNode,
+                autofocus: true,
+                enabled: !_loading && !_adding,
+                textAlignVertical: TextAlignVertical.center,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _search(),
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+                decoration: const InputDecoration(
+                  hintText: '장소명을 검색하세요',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  isCollapsed: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
               ),
             ),
           ),
@@ -372,8 +382,11 @@ class _PlaceSearchSheetState
 
                   Icon(
                     _addedPlaceIds.contains(
-                      place.id.toString(),
-                    )
+                          place.id.toString(),
+                        ) ||
+                        widget.initialAddedPlaceNames.contains(
+                          place.name.trim(),
+                        )
                         ? Icons.check
                         : Icons.add,
                     color: green,
