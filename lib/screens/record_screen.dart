@@ -137,33 +137,111 @@ class RecordScreenState extends State<RecordScreen> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text(
-            '여행 기록을 삭제할까요?',
+        return Dialog(
+          backgroundColor: const Color(0xFFFAFAF8),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-          content: Text(
-            '${record.regionName} 여행 기록이 삭제됩니다.',
+          child: SizedBox(
+            width: 360,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '여행 기록을 삭제할까요?',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF303832),
+                          ),
+                        ),
+                      ),
+
+                      IconButton(
+                        tooltip: '닫기',
+                        onPressed: () =>
+                            Navigator.pop(context, false),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Color(0xFF69736C),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  const Text(
+                    '저장된 여행 기록이 삭제됩니다.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF69736C),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  Row(
+                    mainAxisAlignment:
+                        MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          fixedSize: const Size(88, 44),
+                          padding: EdgeInsets.zero,
+                          backgroundColor: Colors.transparent,
+                          foregroundColor:
+                              const Color(0xFF69736C),
+                          overlayColor:
+                              const Color(0xFF69736C),
+                          side: BorderSide.none,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () =>
+                            Navigator.pop(context, false),
+                        child: const Text('취소'),
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          fixedSize: const Size(88, 44),
+                          padding: EdgeInsets.zero,
+                          backgroundColor:
+                              const Color(0xFFF5E7E7),
+                          foregroundColor:
+                              const Color(0xFFAB4747),
+                          elevation: 0,
+                          side: BorderSide.none,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () =>
+                            Navigator.pop(context, true),
+                        child: const Text('삭제'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                  false,
-                );
-              },
-              child: const Text('취소'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                  true,
-                );
-              },
-              child: const Text('삭제'),
-            ),
-          ],
         );
       },
     );
