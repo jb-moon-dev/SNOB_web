@@ -290,15 +290,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
       return;
     }
 
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: false,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
+    _showMyDialog<void>(
       builder: (context) {
         return SafeArea(
           child: Padding(
@@ -312,16 +304,9 @@ class _MyPageScreenState extends State<MyPageScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHandle(),
-
-                const SizedBox(height: 24),
-
-                const Text(
+                _buildDialogHeader(
+                  context,
                   '나의 여행 성향',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -503,15 +488,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
   }
   
   Future<void> _showAccountInfo() async {
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: false,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
+    final action = await _showMyDialog<String>(
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
@@ -525,16 +502,9 @@ class _MyPageScreenState extends State<MyPageScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHandle(),
-
-                const SizedBox(height: 24),
-
-                const Text(
+                _buildDialogHeader(
+                  sheetContext,
                   '계정 정보',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -1106,16 +1076,53 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // Bottom Sheet handle
   // ============================================================
 
-  Widget _buildHandle() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade300,
-          borderRadius: BorderRadius.circular(10),
+  Future<T?> _showMyDialog<T>({
+    required WidgetBuilder builder,
+  }) {
+    return showDialog<T>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: builder(dialogContext),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDialogHeader(
+    BuildContext dialogContext,
+    String title,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
-      ),
+
+        IconButton(
+          onPressed: () =>
+              Navigator.pop(dialogContext),
+          icon: const Icon(Icons.close),
+          tooltip: '닫기',
+        ),
+      ],
     );
   }
 
