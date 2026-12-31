@@ -26,7 +26,9 @@ class _BottomNavigationState
       GlobalKey<RecordScreenState>();
 
   late final List<Widget> _pages = [
-    const HomeScreen(),
+    HomeScreen(
+      onOpenRecords: () => _onItemTapped(1),
+    ),
     RecordScreen(key: _recordScreenKey),
     const MapScreen(),
     const MyPageScreen(),
