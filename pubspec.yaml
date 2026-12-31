@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   web: ^1.1.1
+  flutter_lucide: ^1.97.0
 
   shared_preferences: ^2.5.5
   image_picker: ^1.1.2
