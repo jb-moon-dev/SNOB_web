@@ -616,10 +616,137 @@ class _ItineraryScreenState
     return 60;
   }
 
+
   // ============================================================
   // 도보 / 자동차 이동시간 수동 변경
   // ============================================================
 
+  Future<int?> _showDurationDialog({
+    required String title,
+    required int currentMinutes,
+    required List<int> options,
+  }) {
+    return showDialog<int>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: const Color(0xFFFAFAF8),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: SizedBox(
+            width: 400,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: '닫기',
+                        onPressed: () =>
+                            Navigator.pop(dialogContext),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Text(
+                    '현재 설정 · ${_durationText(currentMinutes)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF69736C),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns =
+                          constraints.maxWidth >= 300
+                              ? 3
+                              : 2;
+
+                      final itemWidth =
+                          (constraints.maxWidth -
+                                  (columns - 1) * 8) /
+                              columns;
+
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: options.map((minutes) {
+                          final selected =
+                              currentMinutes == minutes;
+
+                          return SizedBox(
+                            width: itemWidth,
+                            height: 46,
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  Navigator.pop(
+                                dialogContext,
+                                minutes,
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: selected
+                                    ? const Color(0xFF1F4A3A)
+                                    : Colors.white,
+                                foregroundColor: selected
+                                    ? Colors.white
+                                    : const Color(0xFF343C36),
+                                padding: EdgeInsets.zero,
+                                side: BorderSide(
+                                  color: selected
+                                      ? const Color(0xFF1F4A3A)
+                                      : const Color(0xFFDDE2DB),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: Text(
+                                _durationText(minutes),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+  
   Future<void> _changeTravelTime(
     TravelSpot spot, {
     required bool isWalking,
@@ -636,88 +763,16 @@ class _ItineraryScreenState
       90,
     ];
 
-    final selected =
-        await showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 12,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    4,
-                    20,
-                    16,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      isWalking
-                          ? '도보 이동시간 직접 설정'
-                          : '자동차 이동시간 직접 설정',
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                ...options.map(
-                  (minutes) {
-                    final currentMinutes =
-                        isWalking
-                            ? spot.travelMinutesFromPrevious
-                            : spot.carTravelMinutesFromPrevious;
-
-                    final isSelected =
-                        currentMinutes == minutes;
-
-                    return ListTile(
-                      leading: Icon(
-                        isWalking
-                            ? Icons.directions_walk_outlined
-                            : Icons.directions_car_outlined,
-                        color: isSelected
-                            ? Theme.of(context)
-                                .colorScheme
-                                .primary
-                            : Colors.grey,
-                      ),
-                      title: Text(
-                        _durationText(minutes),
-                      ),
-                      trailing: isSelected
-                          ? Icon(
-                              Icons.check,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary,
-                            )
-                          : null,
-                      onTap: () {
-                        Navigator.pop(
-                          sheetContext,
-                          minutes,
-                        );
-                      },
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final selected = await _showDurationDialog(
+      title: isWalking
+          ? '도보 이동시간 변경'
+          : '자동차 이동시간 변경',
+      currentMinutes: isWalking
+          ? spot.travelMinutesFromPrevious
+          : spot.carTravelMinutesFromPrevious,
+      options: options,
     );
-
+    
     if (selected == null || !mounted) {
       return;
     }
@@ -784,80 +839,12 @@ class _ItineraryScreenState
       180,
     ];
 
-    final selected =
-        await showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 12,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    4,
-                    20,
-                    16,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '머무르는 시간',
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                ...options.map(
-                  (minutes) {
-                    final isSelected =
-                        spot.durationMinutes ==
-                            minutes;
-
-                    return ListTile(
-                      leading: Icon(
-                        Icons.schedule_outlined,
-                        color: isSelected
-                            ? Theme.of(context)
-                                .colorScheme
-                                .primary
-                            : Colors.grey,
-                      ),
-                      title: Text(
-                        _durationText(minutes),
-                      ),
-                      trailing: isSelected
-                          ? Icon(
-                              Icons.check,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary,
-                            )
-                          : null,
-                      onTap: () {
-                        Navigator.pop(
-                          sheetContext,
-                          minutes,
-                        );
-                      },
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final selected = await _showDurationDialog(
+      title: '체류시간 변경',
+      currentMinutes: spot.durationMinutes,
+      options: options,
     );
-
+    
     if (selected == null || !mounted) {
       return;
     }
@@ -1446,6 +1433,44 @@ class _ItineraryScreenState
     );
   }
 
+  PopupMenuItem<String> _buildMenuItem(
+    String value,
+    String label,
+    IconData icon, {
+    bool destructive = false,
+  }) {
+    final color = destructive
+        ? const Color(0xFFB64B4B)
+        : const Color(0xFF343C36);
+
+    return PopupMenuItem<String>(
+      value: value,
+      height: 44,
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 18,
+            color: destructive
+                ? color
+                : const Color(0xFF69736C),
+          ),
+
+          const SizedBox(width: 12),
+
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
   // ============================================================
   // 장소 카드
   // ============================================================
@@ -1509,8 +1534,26 @@ class _ItineraryScreenState
                 ),
 
                 PopupMenuButton<String>(
+                  tooltip: '일정 수정',
                   icon: const Icon(
                     Icons.more_horiz,
+                    size: 22,
+                    color: Color(0xFF69736C),
+                  ),
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 3,
+                  shadowColor: Colors.black12,
+                  position: PopupMenuPosition.under,
+                  constraints: const BoxConstraints(
+                    minWidth: 248,
+                    maxWidth: 270,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: const BorderSide(
+                      color: Color(0xFFE3EAE5),
+                    ),
                   ),
                   onSelected: (value) {
                     if (value == 'duration') {
@@ -1539,44 +1582,33 @@ class _ItineraryScreenState
                       _removeSpot(spot);
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'duration',
-                      child: Text('체류시간 변경'),
+                  itemBuilder: (_) => [
+                    _buildMenuItem(
+                      'duration',
+                      '체류시간 변경',
+                      Icons.schedule_outlined,
                     ),
-                    PopupMenuItem(
-                      value: 'walking',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.directions_walk_outlined,
-                            size: 18,
-                          ),
-                          SizedBox(width: 8),
-                          Text('도보 이동시간 직접 변경'),
-                        ],
-                      ),
+                    _buildMenuItem(
+                      'walking',
+                      '도보 이동시간 변경',
+                      Icons.directions_walk_outlined,
                     ),
-                    PopupMenuItem(
-                      value: 'car',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.directions_car_outlined,
-                            size: 18,
-                          ),
-                          SizedBox(width: 8),
-                          Text('자동차 이동시간 직접 변경'),
-                        ],
-                      ),
+                    _buildMenuItem(
+                      'car',
+                      '자동차 이동시간 변경',
+                      Icons.directions_car_outlined,
                     ),
-                    PopupMenuItem(
-                      value: 'route',
-                      child: Text('실제 경로로 다시 계산'),
+                    _buildMenuItem(
+                      'route',
+                      '이동시간 다시 계산',
+                      Icons.refresh,
                     ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text('삭제'),
+                    const PopupMenuDivider(height: 12),
+                    _buildMenuItem(
+                      'delete',
+                      '장소 삭제',
+                      Icons.delete_outline,
+                      destructive: true,
                     ),
                   ],
                 ),
