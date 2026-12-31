@@ -7,6 +7,7 @@ import '../services/trip_record_storage.dart';
 
 import '../widgets/snob_logo.dart';
 import '../widgets/bottom_navigation.dart';
+import 'dart:typed_data';
 
 // ================================================================
 // 기록 화면
@@ -708,6 +709,7 @@ class TravelRecordDetailScreen extends StatefulWidget {
 class _TravelRecordDetailScreenState
     extends State<TravelRecordDetailScreen> {
   late TextEditingController _diaryController;
+  final Map<String, Uint8List> _photoBytesCache = {};
 
   // ==============================================================
   // 사진 추가
@@ -836,8 +838,14 @@ class _TravelRecordDetailScreenState
     BoxFit fit = BoxFit.cover,
   }) {
     try {
+      final bytes = _photoBytesCache.putIfAbsent(
+        photo,
+        () => base64Decode(photo),
+      );
+
       return Image.memory(
-        base64Decode(photo),
+        bytes,
+        gaplessPlayback: true,
         width: double.infinity,
         height: double.infinity,
         fit: fit,
@@ -887,7 +895,7 @@ class _TravelRecordDetailScreenState
                 : 0;
 
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: const Color(0xFFFAFAF8),
               surfaceTintColor: Colors.transparent,
               insetPadding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(
@@ -941,97 +949,130 @@ class _TravelRecordDetailScreenState
                                         await showDialog<bool>(
                                       context: context,
                                       builder: (confirmContext) {
-                                        return AlertDialog(
+                                        return Dialog(
                                           backgroundColor:
-                                              Colors.white,
+                                              const Color(0xFFFAFAF8),
                                           surfaceTintColor:
                                               Colors.transparent,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(16),
+                                                BorderRadius.circular(12),
                                           ),
-                                          constraints:
-                                              const BoxConstraints(
-                                            maxWidth: 420,
-                                          ),
+                                          child: SizedBox(
+                                            width: 360,
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.all(24),
+                                              child: Column(
+                                                mainAxisSize:
+                                                    MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      const Expanded(
+                                                        child: Text(
+                                                          '사진을 삭제할까요?',
+                                                          style: TextStyle(
+                                                            fontSize: 20,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                            color:
+                                                                Color(0xFF303832),
+                                                          ),
+                                                        ),
+                                                      ),
 
-                                          title: const Text(
-                                            '사진을 삭제할까요?',
-                                            style: TextStyle(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w700,
+                                                      IconButton(
+                                                        tooltip: '닫기',
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                          confirmContext,
+                                                          false,
+                                                        ),
+                                                        icon: const Icon(
+                                                          Icons.close,
+                                                          size: 20,
+                                                          color:
+                                                              Color(0xFF69736C),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+
+                                                  const SizedBox(height: 8),
+
+                                                  const Text(
+                                                    '삭제한 사진은 복구할 수 없어요.',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color:
+                                                          Color(0xFF69736C),
+                                                    ),
+                                                  ),
+
+                                                  const SizedBox(height: 24),
+
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.end,
+                                                    children: [
+                                                      TextButton(
+                                                        style:
+                                                            TextButton.styleFrom(
+                                                          foregroundColor:
+                                                              const Color(
+                                                            0xFF69736C,
+                                                          ),
+                                                        ),
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                          confirmContext,
+                                                          false,
+                                                        ),
+                                                        child:
+                                                            const Text('취소'),
+                                                      ),
+
+                                                      const SizedBox(width: 8),
+
+                                                      FilledButton(
+                                                        style:
+                                                            FilledButton.styleFrom(
+                                                          backgroundColor:
+                                                              const Color(
+                                                            0xFFF5E7E7,
+                                                          ),
+                                                          foregroundColor:
+                                                              const Color(
+                                                            0xFFAB4747,
+                                                          ),
+                                                          elevation: 0,
+                                                          shape:
+                                                              RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                              8,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                          confirmContext,
+                                                          true,
+                                                        ),
+                                                        child:
+                                                            const Text('삭제'),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
-
-                                          content: const Text(
-                                            '삭제한 사진은 복구할 수 없어요.',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Color(0xFF69736C),
-                                              height: 1.5,
-                                            ),
-                                          ),
-
-                                          actionsPadding:
-                                              const EdgeInsets.fromLTRB(
-                                            24, 12, 24, 24,
-                                          ),
-
-                                          actions: [
-                                            OutlinedButton(
-                                              style:
-                                                  OutlinedButton.styleFrom(
-                                                foregroundColor:
-                                                    const Color(0xFF69736C),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 24,
-                                                  vertical: 14,
-                                                ),
-                                                shape:
-                                                    RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                              ),
-                                              onPressed: () =>
-                                                  Navigator.pop(
-                                                confirmContext,
-                                                false,
-                                              ),
-                                              child: const Text('취소'),
-                                            ),
-
-                                            FilledButton(
-                                              style:
-                                                  FilledButton.styleFrom(
-                                                backgroundColor:
-                                                    const Color(0xFFB44747),
-                                                foregroundColor:
-                                                    Colors.white,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 24,
-                                                  vertical: 14,
-                                                ),
-                                                shape:
-                                                    RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                              ),
-                                              onPressed: () =>
-                                                  Navigator.pop(
-                                                confirmContext,
-                                                true,
-                                              ),
-                                              child: const Text('삭제'),
-                                            ),
-                                          ],
                                         );
-                                      },
-                                    );
-
+                                    
                                     if (shouldDelete != true ||
                                         !dialogContext.mounted) {
                                       return;
@@ -1543,7 +1584,7 @@ class _TravelRecordDetailScreenState
                                       feedback: feedback,
                                       childWhenDragging:
                                           Opacity(
-                                        opacity: 0.3,
+                                        opacity: 0.65,
                                         child: tile,
                                       ),
                                       child: tile,
