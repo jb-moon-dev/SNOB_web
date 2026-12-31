@@ -1775,11 +1775,8 @@ class _ItineraryScreenState
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            0,
-            4,
-            0,
-            160,
+          padding: const EdgeInsets.only(
+            top: 4,
           ),
           buildDefaultDragHandles: false,
           itemCount: currentDay.spots.length,
