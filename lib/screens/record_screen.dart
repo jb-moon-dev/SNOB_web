@@ -1072,7 +1072,9 @@ class _TravelRecordDetailScreenState
                                             ),
                                           ),
                                         );
-                                    
+                                      },
+                                    );
+
                                     if (shouldDelete != true ||
                                         !dialogContext.mounted) {
                                       return;
