@@ -1767,19 +1767,72 @@ class _ItineraryScreenState
   // ============================================================
 
   Widget _buildCompleteCard() {
-    return Container(
-      width: double.infinity,
+    return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: 20,
+        vertical: 24,
       ),
-      child: const Text(
-        '여행을 마친 후 홈 화면의 진행 중인 여행에서 '
-        '여행 완료를 눌러 기록을 남길 수 있어요.',
-        style: TextStyle(
-          fontSize: 13,
-          height: 1.6,
-          color: Color(0xFF69736C),
-        ),
+      child: Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+        children: [
+          const Divider(),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            '여행 일정이 준비되었어요.',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            '저장한 일정은 홈에서 언제든지 다시 확인할 수 있어요.',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF69736C),
+              height: 1.6,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: () async {
+                await _savePlan();
+
+                if (!mounted) return;
+
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const BottomNavigation(),
+                  ),
+                  (route) => false,
+                );
+              },
+              icon: const Icon(
+                Icons.arrow_forward,
+              ),
+              label: const Text(
+                '일정 저장하고 홈으로',
+              ),
+              style: FilledButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 18,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
