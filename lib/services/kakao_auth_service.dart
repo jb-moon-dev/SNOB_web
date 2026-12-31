@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -25,33 +26,13 @@ class KakaoAuthService {
   static User? _currentUser;
 
   static User? get currentUser => _currentUser;
-  
+
   static Future<User?> login(BuildContext context) async {
     try {
-      print('');
-      print('========================================');
-      print('웹 카카오 로그인 시작');
-      print('========================================');
-
       const redirectUri =
           'https://jb-moon-dev.github.io/SNOB_web/';
 
       final uri = Uri.base;
-
-      // ==========================================================
-      // 현재 브라우저 URL 확인
-      // ==========================================================
-
-      print('현재 URL : ${uri.toString()}');
-      print('현재 URL query : ${uri.query}');
-      print(
-        'code 존재 여부 : '
-        '${uri.queryParameters.containsKey('code')}',
-      );
-      print(
-        'state 존재 여부 : '
-        '${uri.queryParameters.containsKey('state')}',
-      );
 
       // ==========================================================
       // 카카오에서 돌아온 authorization code 확인
@@ -65,22 +46,12 @@ class KakaoAuthService {
       // ==========================================================
 
       if (code == null || code.isEmpty) {
-        print('authorization code 없음');
-        print('카카오 로그인 페이지로 이동');
-
         await AuthCodeClient.instance.authorize(
           redirectUri: redirectUri,
         );
 
         return null;
       }
-
-      // ==========================================================
-      // authorization code 확인
-      // ==========================================================
-
-      print('authorization code 확인');
-      print('백엔드로 authorization code 전달');
 
       // ==========================================================
       // Vercel 백엔드에 authorization code 전달
@@ -98,20 +69,7 @@ class KakaoAuthService {
         }),
       );
 
-      // ==========================================================
-      // 백엔드 응답 확인
-      // ==========================================================
-
-      print(
-        '백엔드 응답 상태 : ${response.statusCode}',
-      );
-
-      print(
-        '백엔드 응답 : ${response.body}',
-      );
-
       if (response.statusCode != 200) {
-        print('백엔드 카카오 로그인 실패');
         return null;
       }
 
@@ -122,13 +80,7 @@ class KakaoAuthService {
       final data =
           jsonDecode(response.body) as Map<String, dynamic>;
 
-      print(
-        '백엔드 응답 success : ${data['success']}',
-      );
-
       if (data['success'] != true) {
-        print('카카오 로그인 실패');
-        print('응답 : $data');
         return null;
       }
 
@@ -140,12 +92,8 @@ class KakaoAuthService {
           data['kakaoUser'] as Map<String, dynamic>?;
 
       if (kakaoUser == null) {
-        print('카카오 사용자 정보 없음');
         return null;
       }
-
-      print('카카오 사용자 정보 확인');
-      print('카카오 사용자 정보 : $kakaoUser');
 
       // ==========================================================
       // Kakao SDK User 객체로 변환
@@ -153,31 +101,10 @@ class KakaoAuthService {
 
       final User user = User.fromJson(kakaoUser);
 
-      print('');
-      print('========================================');
-      print('웹 카카오 로그인 성공');
-      print('사용자 id : ${user.id}');
-      print('========================================');
-
-      final nickname =
-          user.kakaoAccount?.profile?.nickname;
-
-      if (nickname != null) {
-        print('사용자 닉네임 : $nickname');
-      }
-      
       _currentUser = user;
 
       return user;
-    } catch (e, stackTrace) {
-      print('');
-      print('========================================');
-      print('웹 카카오 로그인 오류');
-      print('오류 타입 : ${e.runtimeType}');
-      print('오류 내용 : $e');
-      print('StackTrace : $stackTrace');
-      print('========================================');
-
+    } catch (e) {
       return null;
     }
   }
@@ -188,10 +115,7 @@ class KakaoAuthService {
   // 현재 웹 로그인은 authorization code를 백엔드에서
   // 처리하는 구조이므로 Flutter SDK의 TokenManager를
   // 이용한 기존 앱 로그인 방식은 사용하지 않는다.
-  //
-  // 필요하면 이후 별도의 웹 세션/JWT 방식으로 구현할 수 있다.
   // ============================================================
-
 
   static Future<bool> checkToken() async {
     return _currentUser != null;
