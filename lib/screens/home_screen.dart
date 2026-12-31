@@ -691,12 +691,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
 
                     Expanded(
-                      child: AnimatedSwitcher(
+                      child: AnimatedSize(
                         duration: const Duration(
                           milliseconds: 200,
                         ),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topCenter,
                         child: LayoutBuilder(
-                          key: ValueKey(plan.id),
                           builder: (context, constraints) {
                             if (constraints.maxWidth >= 700) {
                               return Row(
