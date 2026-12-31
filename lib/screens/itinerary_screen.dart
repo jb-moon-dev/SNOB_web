@@ -1664,86 +1664,95 @@ class _ItineraryScreenState
   // 웹 헤더
   // ============================================================
 
+
   Widget _buildWebHeader() {
-    return Row(
+    return Column(
       crossAxisAlignment:
-          CrossAxisAlignment.center,
+          CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              Text(
-                'TRAVEL PLANNER',
-                style: TextStyle(
-                  fontSize: 11,
-                  letterSpacing: 1.6,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary,
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                '${travelPlan.regionName} 여행',
-                style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                '여행 날짜별 일정을 한눈에 확인하고 '
-                '원하는 순서로 자유롭게 수정해보세요.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-            ],
+        Text(
+          'TRAVEL PLANNER',
+          style: TextStyle(
+            fontSize: 11,
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context)
+                .colorScheme
+                .primary,
           ),
         ),
 
-        OutlinedButton.icon(
-          onPressed: _updateTravelTimes,
-          icon: const Icon(
-            Icons.route_outlined,
-            size: 18,
-          ),
-          label: const Text(
-            '이동시간 다시 계산',
+        const SizedBox(height: 7),
+
+        Text(
+          '${travelPlan.regionName} 여행',
+          style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1,
           ),
         ),
 
-        const SizedBox(width: 10),
+        const SizedBox(height: 7),
 
-                SizedBox(
-          width: 180,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+        Text(
+          '여행 날짜별 일정을 한눈에 확인하고 '
+          '원하는 순서로 자유롭게 수정해보세요.',
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey.shade600,
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        Align(
+          alignment: Alignment.centerRight,
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.end,
             children: [
-              FilledButton.icon(
-                onPressed: _showPlaceSearch,
-                icon: const Icon(
-                  Icons.add_location_alt_outlined,
-                  size: 18,
+              SizedBox(
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed:
+                      _showRecommendedPlaces,
+                  icon: const Icon(
+                    Icons.explore_outlined,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    '추천 관광지 다시 보기',
+                  ),
                 ),
-                label: const Text('장소 추가'),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _showRecommendedPlaces,
-                icon: const Icon(
-                  Icons.explore_outlined,
-                  size: 18,
+
+              SizedBox(
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: _updateTravelTimes,
+                  icon: const Icon(
+                    Icons.route_outlined,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    '이동시간 다시 계산',
+                  ),
                 ),
-                label: const Text(
-                  '추천 관광지 다시보기',
+              ),
+
+              SizedBox(
+                height: 44,
+                child: FilledButton.icon(
+                  onPressed: _showPlaceSearch,
+                  icon: const Icon(
+                    Icons.add_location_alt_outlined,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    '장소 추가',
+                  ),
                 ),
               ),
             ],
