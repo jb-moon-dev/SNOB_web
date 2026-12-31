@@ -107,18 +107,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
   // ============================================================
 
   Future<void> _loadUser() async {
-    try {
-      final isLoggedIn = await KakaoAuthService.checkToken();
-
-      if (!isLoggedIn) {
-        user = null;
-        return;
-      }
-
-      user = await UserApi.instance.me();
-    } catch (e) {
-      debugPrint('카카오 사용자 정보 조회 실패: $e');
-    }
+    user = KakaoAuthService.currentUser;
   }
 
   // ============================================================
