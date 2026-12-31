@@ -1986,14 +1986,17 @@ class _CourseResultScreenState
                   return ListTile(
                     contentPadding:
                         EdgeInsets.zero,
-                    leading:
-                        CircleAvatar(
-                      radius: 17,
-                      child: Text(
-                        '${index + 1}',
-                        style:
-                            const TextStyle(
-                          fontSize: 13,
+                    leading: SizedBox(
+                      width: 24,
+                      height: 34,
+                      child: Center(
+                        child: Text(
+                          '${index + 1}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1F4A3A),
+                          ),
                         ),
                       ),
                     ),
