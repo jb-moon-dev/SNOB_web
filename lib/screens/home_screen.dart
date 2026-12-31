@@ -144,10 +144,16 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final visitedPlaces = <String>[];
+    final visitedPlacesByDay = <String, List<String>>{};
 
     for (final day in plan.days) {
+      visitedPlacesByDay[day.day.toString()] = [];
+
       for (final spot in day.spots) {
         visitedPlaces.add(spot.name);
+
+        visitedPlacesByDay[day.day.toString()]!
+            .add(spot.name);
       }
     }
 
@@ -159,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
         diary: '',
         photoPaths: [],
         visitedPlaces: visitedPlaces,
+        visitedPlacesByDay: visitedPlacesByDay,
       );
 
       await TripRecordStorage.saveRecord(record);
