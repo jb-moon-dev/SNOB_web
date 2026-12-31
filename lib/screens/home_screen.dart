@@ -20,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   TravelPlan? savedPlan;
+  List<TravelPlan> savedPlans = [];
 
   bool isLoading = true;
 
@@ -63,13 +64,20 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> _loadTravelPlan() async {
-    final plan =
-        await TravelPlanStorage.loadTravelPlan();
+    final plans =
+        await TravelPlanStorage.loadTravelPlans();
 
     if (!mounted) return;
 
     setState(() {
-      savedPlan = plan;
+      savedPlans = plans.where(
+        (plan) => plan.totalSpotCount > 0,
+      ).toList();
+
+      savedPlan = savedPlans.isEmpty
+          ? null
+          : savedPlans.first;
+
       isLoading = false;
     });
   }
@@ -87,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context) =>
             CourseResultScreen(
           regionName: savedPlan!.regionName,
+          existingPlan: savedPlan!,
         ),
       ),
     );
@@ -141,13 +150,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
       await TripRecordStorage.saveRecord(record);
 
-      await TravelPlanStorage.deleteTravelPlan();
+      await TravelPlanStorage.deleteTravelPlan(
+        planId: plan.id,
+      );
+
+      await _loadTravelPlan();
 
       if (!mounted) return;
-
-      setState(() {
-        savedPlan = null;
-      });
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -178,6 +187,10 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> _deleteTravelPlan() async {
+    final plan = savedPlan;
+
+    if (plan == null) return;
+    
     final shouldDelete =
         await showDialog<bool>(
       context: context,
@@ -217,14 +230,14 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    await TravelPlanStorage.deleteTravelPlan();
+    await TravelPlanStorage.deleteTravelPlan(
+      planId: plan.id,
+    );
+
+    await _loadTravelPlan();
 
     if (!mounted) return;
-
-    setState(() {
-      savedPlan = null;
-    });
-
+    
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
@@ -414,6 +427,33 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment:
           CrossAxisAlignment.start,
       children: [
+        if (savedPlans.length > 1) ...[
+          DropdownButton<String>(
+            value: plan.id,
+            isExpanded: true,
+            items: savedPlans.map((item) {
+              return DropdownMenuItem<String>(
+                value: item.id,
+                child: Text(
+                  '${item.regionName} 여행 · '
+                  '${item.updatedAt.toLocal().toString().substring(0, 16)}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                savedPlan = savedPlans.firstWhere(
+                  (item) => item.id == value,
+                );
+              });
+            },
+          ),
+
+          const SizedBox(height: 16),
+        ],
         const Text(
           '진행 중인 여행',
           style: TextStyle(
