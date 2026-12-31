@@ -32,6 +32,7 @@ class TripRecord {
 
   /// 방문 장소 이름
   final List<String> visitedPlaces;
+  final Map<String, List<String>> visitedPlacesByDay;
 
   TripRecord({
     required this.regionName,
@@ -50,6 +51,7 @@ class TripRecord {
     this.personalityType,
     this.recommendedRegion,
     List<String>? visitedPlaces,
+    this.visitedPlacesByDay = const {},
   })  : createdAt = createdAt ?? DateTime.now(),
         startDate = startDate ?? createdAt ?? DateTime.now(),
         endDate = endDate ?? startDate ?? createdAt ?? DateTime.now(),
@@ -76,6 +78,7 @@ class TripRecord {
       'personalityType': personalityType,
       'recommendedRegion': recommendedRegion,
       'visitedPlaces': visitedPlaces,
+      'visitedPlacesByDay': visitedPlacesByDay,
     };
   }
 
@@ -156,6 +159,18 @@ class TripRecord {
                   )
                   .toList() ??
               [],
+      visitedPlacesByDay:
+          json['visitedPlacesByDay'] is Map
+              ? (json['visitedPlacesByDay'] as Map)
+                  .map<String, List<String>>(
+                    (key, value) => MapEntry(
+                      key.toString(),
+                      value is List
+                          ? value.map((e) => e.toString()).toList()
+                          : <String>[],
+                    ),
+                  )
+              : <String, List<String>>{},
     );
   }
 
