@@ -1766,76 +1766,101 @@ class _ItineraryScreenState
   // 여행 완료 영역
   // ============================================================
 
+
   Widget _buildCompleteCard() {
+    final textContent = Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '여행 일정이 준비되었어요.',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        const Text(
+          '저장한 일정은 홈에서 언제든지 다시 확인할 수 있어요.',
+          style: TextStyle(
+            fontSize: 14,
+            color: Color(0xFF69736C),
+            height: 1.6,
+          ),
+        ),
+      ],
+    );
+
+    final homeButton = FilledButton(
+      onPressed: () async {
+        await _savePlan();
+
+        if (!mounted) return;
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                const BottomNavigation(),
+          ),
+          (route) => false,
+        );
+      },
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 18,
+        ),
+      ),
+      child: const Text(
+        '일정 저장하고 홈으로 →',
+      ),
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         vertical: 24,
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
         children: [
           const Divider(),
 
           const SizedBox(height: 20),
 
-          const Text(
-            '여행 일정이 준비되었어요.',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          const Text(
-            '저장한 일정은 홈에서 언제든지 다시 확인할 수 있어요.',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF69736C),
-              height: 1.6,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              onPressed: () async {
-                await _savePlan();
-
-                if (!mounted) return;
-
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const BottomNavigation(),
-                  ),
-                  (route) => false,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 650) {
+                return Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: textContent,
+                    ),
+                    const SizedBox(width: 24),
+                    homeButton,
+                  ],
                 );
-              },
-              icon: const Icon(
-                Icons.arrow_forward,
-              ),
-              label: const Text(
-                '일정 저장하고 홈으로',
-              ),
-              style: FilledButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 18,
-                ),
-              ),
-            ),
+              }
+
+              return Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.stretch,
+                children: [
+                  textContent,
+                  const SizedBox(height: 16),
+                  homeButton,
+                ],
+              );
+            },
           ),
         ],
       ),
     );
   }
+
   // ============================================================
   // Desktop
   // ============================================================
