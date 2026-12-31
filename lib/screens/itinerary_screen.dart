@@ -455,53 +455,58 @@ class _ItineraryScreenState
   }
 
   Future<void> _showPlaceSearch() async {
-    final place = await showModalBottomSheet<KakaoPlace>(
+    await showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (_) {
-        return const SizedBox(
-          height: 650,
-          child: PlaceSearchSheet(),
-        );
-      },
+      barrierDismissible: true,
+      builder: (_) => Dialog(
+        backgroundColor: const Color(0xFFFAFAF8),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.all(20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: SizedBox(
+          width: 860,
+          height: 640,
+          child: PlaceSearchSheet(
+            dayNumbers: travelPlan.days
+                .map((day) => day.day)
+                .toList(),
+            initialDayIndex: selectedDayIndex,
+            onAddPlace: _addKakaoPlace,
+          ),
+        ),
+      ),
     );
 
-    if (place == null) {
-      return;
-    }
-
-    await _addKakaoPlace(place);
+    if (!mounted) return;
+    setState(() {});
   }
 
-  // ============================================================
-  // Kakao 장소 추가
-  // ============================================================
-
-  Future<void> _addKakaoPlace(
+  Future<String?> _addKakaoPlace(
     KakaoPlace place,
+    int dayIndex,
   ) async {
-    final alreadyExists =
-        currentDay.spots.any(
+    if (!mounted ||
+        dayIndex < 0 ||
+        dayIndex >= travelPlan.days.length) {
+      return '선택한 일정을 찾을 수 없어요.';
+    }
+
+    final targetDay = travelPlan.days[dayIndex];
+
+    final alreadyExists = targetDay.spots.any(
       (spot) =>
           spot.kakaoPlaceId == place.id ||
           spot.name == place.name,
     );
 
     if (alreadyExists) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            '이미 같은 장소가 일정에 있어요.',
-          ),
-        ),
-      );
-      return;
+      return '이미 해당 일차에 추가된 장소예요.';
     }
 
-    final isFirst = currentDay.spots.isEmpty;
+    final isFirst = targetDay.spots.isEmpty;
 
     final spot = TravelSpot(
       name: place.name,
@@ -512,39 +517,55 @@ class _ItineraryScreenState
       kakaoPlaceId: place.id,
       kakaoPlaceUrl: place.placeUrl,
       startMinute: null,
-      durationMinutes:
-          _defaultDurationForCategory(
+      durationMinutes: _defaultDurationForCategory(
         place.categoryName,
       ),
-      travelMinutesFromPrevious:
-          isFirst ? 0 : 20,
-      carTravelMinutesFromPrevious:
-          isFirst ? 0 : 0,
+      travelMinutesFromPrevious: isFirst ? 0 : 20,
+      carTravelMinutesFromPrevious: 0,
       isTravelTimeManuallySet: false,
       isCarTravelTimeManuallySet: false,
     );
 
-    setState(() {
-      currentDay.spots.add(spot);
+    final previousSpots =
+        List<TravelSpot>.from(targetDay.spots);
+    final previousDayIndex = selectedDayIndex;
 
+    _routeCalculationToken++;
+
+    setState(() {
+      _recalculatingRoutes = false;
+      selectedDayIndex = dayIndex;
+      currentDay.spots.add(spot);
       _recalculateTimes();
     });
 
-    await _updateTravelTimes(
-      showMessage: false,
-    );
+    try {
+      await _savePlan();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          targetDay.spots
+            ..clear()
+            ..addAll(previousSpots);
+          selectedDayIndex = previousDayIndex;
+        });
+      }
 
-    if (!mounted) return;
+      return '일정을 저장하지 못했어요. 다시 시도해주세요.';
+    }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${place.name}이(가) 일정에 추가됐어요.',
-        ),
-      ),
-    );
+    if (mounted) {
+      try {
+        await _updateTravelTimes(
+          showMessage: false,
+        );
+      } catch (e) {
+        debugPrint('이동시간 갱신 실패: $e');
+      }
+    }
+
+    return null;
   }
-
   // ============================================================
   // 카테고리별 기본 체류시간
   // ============================================================
