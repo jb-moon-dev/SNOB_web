@@ -109,16 +109,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
 
       _finishLogin();
-    } else {
-      print("카카오 로그인 실패");
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            "카카오 로그인에 실패했습니다.",
-          ),
-        ),
-      );
     }
   }
 
