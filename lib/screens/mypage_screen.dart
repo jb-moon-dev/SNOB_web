@@ -762,8 +762,8 @@ class _MyPageScreenState extends State<MyPageScreen> {
                     backgroundColor: Color(0xFFEAF0E7),
                     child: Icon(
                       LucideIcons.sprout,
-                      size: 40,
-                      color: Color(0xFF64836F),
+                      size: 34,
+                      color: Color(0xFF819B85),
                     ),
                   ),
 
