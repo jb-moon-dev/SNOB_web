@@ -1893,46 +1893,76 @@ class _ItineraryScreenState
           ),
         ),
 
-        OutlinedButton.icon(
-          onPressed: _updateTravelTimes,
-          icon: const Icon(
-            Icons.route_outlined,
-            size: 18,
-          ),
-          label: const Text(
-            '이동시간 다시 계산',
+        const SizedBox(width: 20),
+
+        SizedBox(
+          width: 200,
+          height: 48,
+          child: FilledButton.icon(
+            onPressed: _showPlaceSearch,
+            icon: const Icon(
+              Icons.add_location_alt_outlined,
+              size: 18,
+            ),
+            label: const Text('장소 추가'),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+              ),
+              textStyle: const TextStyle(
+                fontSize: 14,
+              ),
+            ),
           ),
         ),
 
         const SizedBox(width: 10),
 
         SizedBox(
-          width: 180,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
-            children: [
-              FilledButton.icon(
-                onPressed: _showPlaceSearch,
-                icon: const Icon(
-                  Icons.add_location_alt_outlined,
-                  size: 18,
-                ),
-                label: const Text('장소 추가'),
+          width: 200,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: _updateTravelTimes,
+            icon: const Icon(
+              Icons.route_outlined,
+              size: 18,
+            ),
+            label: const Text(
+              '이동시간 다시 계산',
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _showRecommendedPlaces,
-                icon: const Icon(
-                  Icons.explore_outlined,
-                  size: 18,
-                ),
-                label: const Text(
-                  '추천 관광지 다시보기',
-                ),
+              textStyle: const TextStyle(
+                fontSize: 14,
               ),
-            ],
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 10),
+
+        SizedBox(
+          width: 200,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: _showRecommendedPlaces,
+            icon: const Icon(
+              Icons.explore_outlined,
+              size: 18,
+            ),
+            label: const Text(
+              '추천 관광지 다시보기',
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+              ),
+              textStyle: const TextStyle(
+                fontSize: 14,
+              ),
+            ),
           ),
         ),
       ],
