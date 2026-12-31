@@ -1,11 +1,20 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../services/kakao_local_service.dart';
 
 class PlaceSearchSheet extends StatefulWidget {
+  final List<int> dayNumbers;
+  final int initialDayIndex;
+  final Future<String?> Function(
+    KakaoPlace,
+    int,
+  )? onAddPlace;
+
   const PlaceSearchSheet({
     super.key,
+    this.dayNumbers = const [1],
+    this.initialDayIndex = 0,
+    this.onAddPlace,
   });
 
   @override
@@ -15,20 +24,37 @@ class PlaceSearchSheet extends StatefulWidget {
 
 class _PlaceSearchSheetState
     extends State<PlaceSearchSheet> {
+  static const Color green = Color(0xFF1F4A3A);
+  static const Color muted = Color(0xFF69736C);
+
   final _controller = TextEditingController();
-
-  final _service = KakaoLocalService();
-
   final _focusNode = FocusNode();
+  final _scrollController = ScrollController();
+  final _service = KakaoLocalService();
 
   List<KakaoPlace> _results = [];
 
+  KakaoPlace? _selectedPlace;
+
+  late int _selectedDayIndex;
+
   bool _loading = false;
+  bool _adding = false;
+
   String? _error;
+  String? _addError;
+  String? _success;
 
   @override
   void initState() {
     super.initState();
+
+    _selectedDayIndex =
+        widget.initialDayIndex >= 0 &&
+                widget.initialDayIndex <
+                    widget.dayNumbers.length
+            ? widget.initialDayIndex
+            : 0;
 
     _controller.addListener(() {
       if (mounted) {
@@ -40,43 +66,41 @@ class _PlaceSearchSheetState
   Future<void> _search() async {
     final query = _controller.text.trim();
 
-    if (query.isEmpty || _loading) {
+    if (query.isEmpty || _loading || _adding) {
       return;
     }
 
-    FocusScope.of(context).unfocus();
+    _focusNode.unfocus();
 
     setState(() {
       _loading = true;
       _error = null;
+      _addError = null;
+      _success = null;
+      _selectedPlace = null;
       _results = [];
     });
 
     try {
-      final results = await _service.searchPlaces(
-        query,
-      );
+      final results = await _service.searchPlaces(query);
 
       if (!mounted) return;
 
       setState(() {
         _results = results;
         _loading = false;
+
+        if (results.isEmpty) {
+          _error = '검색 결과가 없어요.\n'
+              '장소명을 조금 다르게 입력해보세요.';
+        }
       });
 
-      if (results.isEmpty) {
-        setState(() {
-          _error =
-              '검색 결과가 없어요.\n'
-              '장소명을 조금 다르게 입력해보세요.';
-        });
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
       }
     } catch (e) {
       if (!mounted) return;
-
-      debugPrint(
-        '[Place Search] 검색 실패: $e',
-      );
 
       setState(() {
         _loading = false;
@@ -87,191 +111,574 @@ class _PlaceSearchSheetState
     }
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
-    _service.dispose();
-    super.dispose();
+  Future<void> _confirmAdd() async {
+    final place = _selectedPlace;
+
+    if (place == null || _adding) return;
+
+    final dayIndex = _selectedDayIndex;
+
+    if (dayIndex < 0 ||
+        dayIndex >= widget.dayNumbers.length) {
+      return;
+    }
+
+    final onAddPlace = widget.onAddPlace;
+
+    if (onAddPlace == null) {
+      Navigator.pop(context, place);
+      return;
+    }
+
+    setState(() {
+      _adding = true;
+      _addError = null;
+    });
+
+    try {
+      final error = await onAddPlace(place, dayIndex);
+
+      if (!mounted) return;
+
+      setState(() {
+        _adding = false;
+
+        if (error != null) {
+          _addError = error;
+        } else {
+          _success =
+              '${place.name} · '
+              '${widget.dayNumbers[dayIndex]}일차에 추가됐어요.';
+
+          _selectedPlace = null;
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _adding = false;
+        _addError = '장소를 추가하지 못했어요.';
+      });
+    }
   }
 
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: 8,
+  Widget _buildSearchBar() {
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: const Color(0xFFDDE2DB),
         ),
-        child: Column(
-          children: [
-            // --------------------------------------------------
-            // Header
-            // --------------------------------------------------
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 6),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                8,
-                20,
-                14,
+          const Icon(
+            Icons.search,
+            size: 21,
+            color: muted,
+          ),
+
+          const SizedBox(width: 10),
+
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              focusNode: _focusNode,
+              autofocus: true,
+              enabled: !_loading && !_adding,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _search(),
+              decoration: InputDecoration(
+                hintText: '장소명을 검색하세요',
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                suffixIcon: _controller.text.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: _loading || _adding
+                            ? null
+                            : () {
+                                _controller.clear();
+
+                                setState(() {
+                                  _results = [];
+                                  _selectedPlace = null;
+                                  _error = null;
+                                  _addError = null;
+                                  _success = null;
+                                });
+
+                                _focusNode.requestFocus();
+                              },
+                        icon: const Icon(
+                          Icons.close,
+                          size: 18,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+
+          SizedBox(
+            height: 38,
+            width: 76,
+            child: FilledButton(
+              onPressed: _loading ||
+                      _adding ||
+                      _controller.text.trim().isEmpty
+                  ? null
+                  : _search,
+              style: FilledButton.styleFrom(
+                backgroundColor: green,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: _loading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text(
+                      '검색',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResults() {
+    if (_error != null) {
+      return Center(
+        child: Text(
+          _error!,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: muted,
+            height: 1.6,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      controller: _scrollController,
+      itemCount: _results.length,
+      separatorBuilder: (_, __) => const Divider(
+        height: 1,
+        color: Color(0xFFE3EAE5),
+      ),
+      itemBuilder: (context, index) {
+        final place = _results[index];
+
+        final selected =
+            _selectedPlace?.id == place.id;
+
+        return Material(
+          color: selected
+              ? const Color(0xFFE8EFE9)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: _adding
+                ? null
+                : () {
+                    _focusNode.unfocus();
+
+                    setState(() {
+                      _selectedPlace = place;
+                      _success = null;
+                      _addError = null;
+                    });
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 20,
               ),
               child: Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      '장소 검색',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          place.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+
+                        if (place.categoryName != null) ...[
+                          const SizedBox(height: 5),
+
+                          Text(
+                            place.categoryName!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: muted,
+                            ),
+                          ),
+                        ],
+
+                        const SizedBox(height: 5),
+
+                        Text(
+                          place.displayAddress,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: muted,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(
-                      Icons.close,
-                    ),
+
+                  const SizedBox(width: 12),
+
+                  Icon(
+                    selected ? Icons.check : Icons.add,
+                    color: green,
+                    size: 21,
                   ),
                 ],
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
 
-            // --------------------------------------------------
-            // Search bar
-            // --------------------------------------------------
+  Widget _buildDayPanel() {
+    final place = _selectedPlace;
 
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-              ),
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _search(),
-                decoration: InputDecoration(
-                  hintText: '장소명을 검색하세요',
-                  prefixIcon: const Icon(
-                    Icons.search,
-                  ),
-                  suffixIcon: _controller.text.isEmpty
-                      ? null
-                      : IconButton(
-                          onPressed: () {
-                            _controller.clear();
+    if (place == null) {
+      return const SizedBox.shrink();
+    }
 
-                            setState(() {
-                              _results = [];
-                              _error = null;
-                            });
-
-                            _focusNode.requestFocus();
-                          },
-                          icon: const Icon(
-                            Icons.clear,
-                          ),
-                        ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      16,
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F2EE),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    '선택한 장소',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: muted,
                     ),
                   ),
-                  filled: true,
                 ),
+
+                IconButton(
+                  tooltip: '선택 취소',
+                  onPressed: _adding
+                      ? null
+                      : () {
+                          setState(() {
+                            _selectedPlace = null;
+                            _addError = null;
+                          });
+                        },
+                  icon: const Icon(
+                    Icons.close,
+                    size: 18,
+                  ),
+                ),
+              ],
+            ),
+
+            Text(
+              place.name,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
               ),
             ),
 
-            const SizedBox(
-              height: 10,
+            const SizedBox(height: 20),
+
+            const Divider(
+              color: Color(0xFFDDE2DB),
             ),
 
-            // --------------------------------------------------
-            // Search button
-            // --------------------------------------------------
+            const SizedBox(height: 16),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
+            const Text(
+              '추가할 여행 일정',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _loading ? null : _search,
-                  icon: _loading
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.search,
+            ),
+
+            const SizedBox(height: 12),
+
+            for (
+              int i = 0;
+              i < widget.dayNumbers.length;
+              i++
+            )
+              InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: _adding
+                    ? null
+                    : () {
+                        setState(() {
+                          _selectedDayIndex = i;
+                          _addError = null;
+                        });
+                      },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _selectedDayIndex == i
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        color: _selectedDayIndex == i
+                            ? green
+                            : const Color(0xFFA8B3AA),
+                        size: 20,
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      Text(
+                        '${widget.dayNumbers[i]}일차',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              _selectedDayIndex == i
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
                         ),
-                  label: Text(
-                    _loading ? '검색 중...' : '장소 검색',
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
 
-            const SizedBox(
-              height: 8,
-            ),
+            if (_addError != null) ...[
+              const SizedBox(height: 12),
 
-            // --------------------------------------------------
-            // Error
-            // --------------------------------------------------
-
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.all(
-                  24,
+              Text(
+                _addError!,
+                style: const TextStyle(
+                  color: Colors.redAccent,
+                  fontSize: 12,
                 ),
+              ),
+            ],
+
+            const SizedBox(height: 24),
+
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton(
+                onPressed:
+                    _adding || widget.dayNumbers.isEmpty
+                        ? null
+                        : _confirmAdd,
+                style: FilledButton.styleFrom(
+                  backgroundColor: green,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: _adding
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        widget.dayNumbers.isEmpty
+                            ? '추가할 일정 없음'
+                            : '${widget.dayNumbers[_selectedDayIndex]}일차에 추가 →',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_adding,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    '장소 추가',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+
+                IconButton(
+                  tooltip: '닫기',
+                  onPressed: _adding
+                      ? null
+                      : () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            _buildSearchBar(),
+
+            const SizedBox(height: 12),
+
+            SizedBox(
+              height: 30,
+              child: Align(
+                alignment: Alignment.centerLeft,
                 child: Text(
-                  _error!,
-                  textAlign: TextAlign.center,
+                  _success ??
+                      (_results.isEmpty
+                          ? ''
+                          : '검색 결과 ${_results.length}곳'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.grey.shade600,
-                    height: 1.5,
+                    fontSize: 13,
+                    color: _success != null
+                        ? green
+                        : muted,
+                    fontWeight: _success != null
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                   ),
                 ),
               ),
-
-            // --------------------------------------------------
-            // Results
-            // --------------------------------------------------
+            ),
 
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  8,
-                  20,
-                  30,
-                ),
-                itemCount: _results.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(
-                  height: 8,
-                ),
-                itemBuilder: (context, index) {
-                  final place = _results[index];
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide =
+                      constraints.maxWidth >= 600;
 
-                  return _PlaceResultTile(
-                    place: place,
-                    onTap: () {
-                      Navigator.pop(
-                        context,
-                        place,
-                      );
-                    },
+                  if (!isWide) {
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: _buildResults(),
+                        ),
+
+                        AnimatedSize(
+                          duration: const Duration(
+                            milliseconds: 220,
+                          ),
+                          curve: Curves.easeInOut,
+                          child: _selectedPlace == null
+                              ? const SizedBox.shrink()
+                              : SizedBox(
+                                  height:
+                                      constraints.maxHeight *
+                                          0.6,
+                                  width: double.infinity,
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsets.only(
+                                      top: 12,
+                                    ),
+                                    child: _buildDayPanel(),
+                                  ),
+                                ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _buildResults(),
+                      ),
+
+                      AnimatedSize(
+                        duration: const Duration(
+                          milliseconds: 220,
+                        ),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.hardEdge,
+                        child: _selectedPlace == null
+                            ? const SizedBox(width: 0)
+                            : SizedBox(
+                                width: 286,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.only(
+                                    left: 16,
+                                  ),
+                                  child: _buildDayPanel(),
+                                ),
+                              ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -281,143 +688,13 @@ class _PlaceSearchSheetState
       ),
     );
   }
-}
-
-class _PlaceResultTile extends StatelessWidget {
-  final KakaoPlace place;
-  final VoidCallback onTap;
-
-  const _PlaceResultTile({
-    required this.place,
-    required this.onTap,
-  });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(
-        18,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(
-          16,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(
-            18,
-          ),
-          border: Border.all(
-            color: Colors.grey.shade200,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withOpacity(0.09),
-                borderRadius: BorderRadius.circular(
-                  14,
-                ),
-              ),
-              child: Icon(
-                Icons.location_on_outlined,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            const SizedBox(
-              width: 12,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    place.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  if (place.categoryName != null) ...[
-                    const SizedBox(
-                      height: 4,
-                    ),
-                    Text(
-                      place.categoryName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(
-                    height: 5,
-                  ),
-
-                  Text(
-                    place.displayAddress,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      height: 1.35,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 8,
-                  ),
-
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.gps_fixed,
-                        size: 12,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(
-                        width: 4,
-                      ),
-                      Text(
-                        '${place.latitude.toStringAsFixed(5)}, '
-                        '${place.longitude.toStringAsFixed(5)}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(
-              width: 8,
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: Colors.grey,
-            ),
-          ],
-        ),
-      ),
-    );
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    _scrollController.dispose();
+    _service.dispose();
+    super.dispose();
   }
 }
